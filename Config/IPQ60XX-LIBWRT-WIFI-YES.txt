@@ -103,8 +103,15 @@ CONFIG_PACKAGE_luci-app-passwall=y
 CONFIG_PACKAGE_luci-app-openclash=n
 CONFIG_PACKAGE_ruby=n
 CONFIG_PACKAGE_ruby-yaml=n
-CONFIG_PACKAGE_luci-app-netwizard=y
-CONFIG_PACKAGE_luci-i18n-netwizard-zh-cn=y
+# 移除 luci-app-netwizard（不兼容 IPQ6018 DSA wan 接口名，会导致防火墙 wan 区域丢失），
+# 改预装原生 Lucky（DDNS / ACME HTTPS / 反向代理 / 端口转发），三个包显式选上。
+CONFIG_PACKAGE_lucky=y
+CONFIG_PACKAGE_luci-app-lucky=y
+CONFIG_PACKAGE_luci-i18n-lucky-zh-cn=y
+# 原生 WireGuard 命令行工具与 LuCI 协议/状态页（kmod-wireguard 已在 GENERAL.txt 预装）
+CONFIG_PACKAGE_wireguard-tools=y
+CONFIG_PACKAGE_luci-proto-wireguard=y
+CONFIG_PACKAGE_rpcd-mod-wireguard=y
 CONFIG_PACKAGE_luci-app-vantage=y
 CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=y
 CONFIG_PACKAGE_luci-app-athena-led=y

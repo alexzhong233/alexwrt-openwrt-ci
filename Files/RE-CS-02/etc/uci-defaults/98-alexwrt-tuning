@@ -38,4 +38,14 @@ if [ -x /etc/init.d/haproxy ] && [ -f /etc/haproxy.cfg ] && grep -q 'my_http_pro
 	/etc/init.d/haproxy disable 2>/dev/null || true
 fi
 
+# 6. 注册 Docker WAN 入站防绕过防火墙脚本（仅首次注册，不覆盖用户自定义）
+if [ -x /etc/firewall.d/99-docker-wan-block.sh ] && ! uci -q get firewall.docker_wan_block >/dev/null 2>&1; then
+	uci set firewall.docker_wan_block=include
+	uci set firewall.docker_wan_block.type='script'
+	uci set firewall.docker_wan_block.path='/etc/firewall.d/99-docker-wan-block.sh'
+	uci set firewall.docker_wan_block.fw4_compatible='1'
+	uci set firewall.docker_wan_block.enabled='1'
+	uci commit firewall
+fi
+
 exit 0

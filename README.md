@@ -64,17 +64,17 @@ set ${s}.country='${country || "US"}'
 ## 固件内置内容
 
 - OpenAppFilter：`appfilter`、`kmod-oaf`、`luci-app-oaf` 和中文翻译，页面在「服务 -> 应用过滤」。
-- 雅典娜 LED、Harbor File、UU 游戏加速（菜单在「VPN -> UU 加速器」）、KMS、`openlist2`（`openlist2` + `luci-app-openlist2` 预装进固件）。qBittorrent **不在固件里**，由下面的「服务合集」页面按需安装。
+- 雅典娜 LED、Harbor File、UU 游戏加速（菜单在「VPN -> UU 加速器」）、KMS、`openlist2`（`openlist2` + `luci-app-openlist2` 预装进固件）、原生 `Lucky`（`lucky` + `luci-app-lucky` + 中文翻译，提供 DDNS、ACME 证书与 HTTPS 反向代理）。qBittorrent **不在固件里**，由下面的「服务合集」页面按需安装。
 - Docker、Docker Compose、服务合集页 [`luci-app-hub`](https://github.com/alexzhong233/luci-app-hub)：
   收进 5 个服务页签——qBittorrent / OpenList / 1Panel / WorkBuddy2API / Magpie。
   qBittorrent 可选原生官方版、原生增强版（EE）、容器官方版、容器增强版；OpenList 可选
   feeds 版、openlist2、容器版；1Panel 和 WorkBuddy2API 各有本地/容器两套；Magpie 仅提供页签并在页面点击安装时拉取 Docker 镜像（`ghcr.io/yetone/magpie`）。数据目录优先挂 `/mnt/sda1`，切换运行方式不丢配置。
-  另内置 NetBird LuCI、FullConeNAT（OWRT 线带 `fullconenat-sonic`，LibWrt 线带 `kmod-nft-fullcone`）、RTP2HTTPD、软件包管理器、SysTools，以及自建 eMMC 寿命监控 `luci-app-emmc-health`（「状态 → 概览」卡片与「状态 → eMMC 寿命」详情页）。
+  另内置 NetBird LuCI、原生 WireGuard 协议与状态页（`kmod-wireguard`、`wireguard-tools`、`luci-proto-wireguard`、`rpcd-mod-wireguard`）、FullConeNAT（OWRT 线带 `fullconenat-sonic`，LibWrt 线带 `kmod-nft-fullcone`）、RTP2HTTPD、软件包管理器、SysTools，以及自建 eMMC 寿命监控 `luci-app-emmc-health`（「状态 → 概览」卡片与「状态 → eMMC 寿命」详情页）；同时通过 `Files/RE-CS-02/etc/firewall.d/99-docker-wan-block.sh` 默认阻止公网经 Docker NAT 绕过 `fw4` 访问容器映射端口（由 `98-alexwrt-tuning` 首次启动自动注册）。
 - NSS：
   - **OWRT 线**：`nss-firmware`、`kmod-nss-wifi-drv`、`ATH11K_NSS_WIFI` 来自上游；自建状态页 `luci-app-nss-status` 在「状态 -> NSS 卸载」，读 `nss-wifi-drv` 的 debugfs。
   - **LIBWRT 线**：`nss-firmware`、`kmod-qca-nss-drv`、`kmod-qca-nss-ecm` 与 `ATH11K_NSS_SUPPORT` 来自上游与 `nss_packages` feed；同样使用双后端自建状态页 `luci-app-nss-status` 查看核心负载与 ECM 加速流数，并配合 `luci-app-nssecm` 调整 ECM 加速引擎。
 - 默认进 rootfs 的代理与管理组件：NetBird、PassWall、Nikki（含 `mihomo-meta`）、Dockerman。
-- 暂不编译也不进固件（`=n`）：OpenClash、`luci-app-subgen`、HomeProxy、PassWall2、`luci-app-partexp`、ZeroTier、易有云文件管理器、qBittorrent 本体，以及旧的 `luci-app-1panel` / `luci-app-workbuddy2api` 独立页面（功能已并入 `luci-app-hub`）。
+- 暂不编译也不进固件（`=n`）：OpenClash、`luci-app-subgen`、HomeProxy、PassWall2、`luci-app-partexp`、ZeroTier、易有云文件管理器、qBittorrent 本体、`luci-app-netwizard`（不兼容 IPQ6018 DSA 接口，已移除），以及旧的 `luci-app-1panel` / `luci-app-workbuddy2api` 独立页面（功能已并入 `luci-app-hub`）。
 - NetBird 使用原生 CLI，`netbird up` 不做任何参数包装，行为由 LuCI 的 NetBird 页面决定。
 
 软件包在 CI 里由 `Scripts/Packages.sh` 下载进编译树，仓库不保存编译好的 `.apk`。历史逐包审计与对照文档已归档在 [backup/docs/SOFTWARE-AUDIT.md](backup/docs/SOFTWARE-AUDIT.md)。
