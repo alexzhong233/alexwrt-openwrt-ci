@@ -77,9 +77,7 @@ CONFIG_PACKAGE_luci-i18n-lucky-zh-cn=y
 CONFIG_PACKAGE_wireguard-tools=y
 CONFIG_PACKAGE_luci-proto-wireguard=y
 CONFIG_PACKAGE_rpcd-mod-wireguard=y
-# Vantage 主题（主题设置已内置在 luci-theme-vantage 内，无独立 config 包）与仪表盘
-CONFIG_PACKAGE_luci-theme-vantage=y
-CONFIG_PACKAGE_luci-i18n-vantage-theme-zh-cn=y
+# 仅装 luci-app-vantage 仪表盘，不装 luci-theme-vantage 主题（避免在 Aurora 主题下打开仪表盘被重定向回 overview）
 CONFIG_PACKAGE_luci-app-vantage=y
 CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=y
 CONFIG_PACKAGE_luci-app-athena-led=y
