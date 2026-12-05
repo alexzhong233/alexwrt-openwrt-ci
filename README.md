@@ -47,13 +47,13 @@
 
 | 类别 | 内容 |
 |---|---|
-| 代理 / 管理 | PassWall、Nikki（含 `mihomo-meta`）、NetBird（含「VPN → NetBird → 兼容工具」页签；原生 CLI，`netbird up` 不包装）、原生 WireGuard（`kmod-wireguard` / `wireguard-tools` / `luci-proto-wireguard` / `rpcd-mod-wireguard`）、Dockerman |
-| 主题 / 面板 | Aurora（默认，不装其余主题）、`luci-app-vantage` 仪表盘与防火墙概览页（含 `luci-app-vantage-traffic` 单设备流量扩展及 Aurora 毛玻璃样式适配） |
-| 存储 / 媒体 | `openlist2`（含 `luci-app-openlist2`）、原生 `Lucky`（DDNS / ACME / 反代）、Harbor File、KMS |
+| 代理 / 管理 | PassWall、Nikki（「VPN → Nikki」，含 `mihomo-meta`）、NetBird（「VPN → NetBird」，含「兼容工具」页签；原生 CLI，`netbird up` 不包装）、原生 WireGuard（`kmod-wireguard` / `wireguard-tools` / `luci-proto-wireguard` / `rpcd-mod-wireguard`）、Dockerman |
+| 主题 / 面板 | Aurora（默认，不装其余主题；含登录页头像去绿圈适配）、`luci-app-vantage` 仪表盘与防火墙概览页（含 `luci-app-vantage-traffic` 单设备流量扩展及 Aurora 毛玻璃样式适配） |
+| 存储 / 媒体 | `openlist2`（含 `luci-app-openlist2`，「NAS → OpenList2」）、原生 `Lucky`（DDNS / ACME / 反代）、Harbor File、KMS |
 | 应用过滤 | OpenAppFilter（`appfilter` / `kmod-oaf` / `luci-app-oaf`，「服务 → 应用过滤」）、athena-led |
-| 游戏加速 | UU（fork 版，共存引擎，「VPN → UU 加速器」）、RTP2HTTPD |
+| 游戏 / 影音 | UU（fork 版，共存引擎，「VPN → UU 加速器」）、RTP2HTTPD（「NAS → RTP2HTTPD」） |
 | Docker | Docker、Docker Compose、`luci-app-hub`（5 页签：qBittorrent / OpenList / 1Panel / WorkBuddy2API / Magpie；数据目录优先 `/mnt/sda1`） |
-| 系统工具 | `luci-app-systools`（speedtestcli 改走 Ookla 官方源）、`luci-app-emmc-health`（「状态 → eMMC 寿命」） |
+| 系统 / 网络工具 | `luci-app-systools`（speedtestcli 改走 Ookla 官方源）、`luci-app-storage-health`（「状态 → 存储健康检测」，支持 eMMC 与 USB/SATA/NVMe SMART）、UPnP（「网络 → UPnP」）、NATMap（「网络 → NATMap」） |
 
 双线差异（均含 `luci-app-nss-status` 状态页）：
 
@@ -78,11 +78,11 @@
 | `Scripts/` | 构建期脚本（软件包下载、设置注入、上游修补） |
 | `Config/` | 设备与软件包配置 |
 | `Files/RE-CS-02/` | 直接注入 rootfs 的文件 |
-| `LuCI/` | 自建 `luci-app-emmc-health` |
 | `backup/` | 归档的历史文档、旧版 LuCI/NetBird、辅助工具 |
 
 上游与刷机链接：
 
+- 自建 LuCI 插件合集：<https://github.com/alexzhong233/alexwrt-packages.git>（含 `luci-app-storage-health` / `luci-app-nss-status` / `luci-app-hub` 等）
 - OWRT 主线：<https://github.com/VIKINGYFY/immortalwrt.git>（`owrt`）
 - LIBWRT 线：<https://github.com/LiBwrt/LibWrt.git>（`25.12-nss`）
 - 高通 U-Boot（沉心）：<https://github.com/chenxin527/uboot-qsdk12.5-build.git>

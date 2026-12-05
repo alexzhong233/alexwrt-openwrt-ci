@@ -1,0 +1,4 @@
+
+/* alexwrt-aurora-login-logo */
+.login-logo { background-color: transparent !important; box-shadow: none !important; overflow: hidden; }
+.login-logo img { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: inherit; }

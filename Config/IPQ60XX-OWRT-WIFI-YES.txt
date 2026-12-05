@@ -29,12 +29,13 @@ CONFIG_PACKAGE_kmod-nss-wifi-drv=y
 CONFIG_ATH11K_NSS_WIFI=y
 # 自建的 NSS 状态页：读 nss-wifi-drv 的 debugfs（wifili_rx / flows / log），
 # 显示每个 vdev 的收字节、丢弃、Ring 满，以及挂在硬件表上的客户端数。
-# 包本体已独立成仓库 alexzhong233/luci-app-nss-status，由 Scripts/Packages.sh
-# 的 UPDATE_TOPLEVEL_PACKAGE 拉取（别的固件也能直接用）。
+# 包本体统一收在自建合集仓库 alexzhong233/alexwrt-packages，由 Scripts/Packages.sh
+# 的 UPDATE_NESTED_PACKAGE 拉取（别的固件也能直接用）。
 CONFIG_PACKAGE_luci-app-nss-status=y
-# 自建 eMMC 健康与寿命监控（LuCI/luci-app-emmc-health）：在「状态 → 概览」与
-# 「状态 → eMMC 寿命」展示磨损估算、Pre-EOL 备用块、实时写入速率与 noatime 状态。
-CONFIG_PACKAGE_luci-app-emmc-health=y
+# 自建存储健康检测（alexzhong233/alexwrt-packages / luci-app-storage-health）：支持内置 eMMC 与
+# 外接 USB/SATA/NVMe SMART 健康、寿命、实时写入与挂载监测，在「状态 → 概览」与
+# 「状态 → 存储健康检测」展示，自动拉取 mmc-utils 与 smartmontools。
+CONFIG_PACKAGE_luci-app-storage-health=y
 
 # 固件内置：NetBird、Dockerman、PassWall、Nikki
 # 暂不编译（=n，避免编完不发布白占耗时与缓存）：OpenClash、subgen、HomeProxy、PassWall2

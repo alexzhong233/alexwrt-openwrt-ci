@@ -15,7 +15,7 @@ SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
 #一处，按顺序找，找不到返回空串（调用方用 -f / -d 判断即可）。
 PKG_DIR() {
 	local NAME=$1 D
-	for D in "$PACKAGE_PATH/$NAME" "$PACKAGE_PATH/feeds/luci/$NAME" "$PACKAGE_PATH/feeds/packages/$NAME"; do
+	for D in "$PACKAGE_PATH/$NAME" "$PACKAGE_PATH/packages/$NAME" "$PACKAGE_PATH/feeds/luci/$NAME" "$PACKAGE_PATH/feeds/packages/$NAME"; do
 		if [ -d "$D" ]; then
 			printf '%s' "$D"
 			return 0
@@ -62,6 +62,15 @@ if [ -d "$AURORA_PATCH_DIR" ] && [ -f "$SCRIPTS_DIR/patches/aurora/vantage-glass
 	fi
 	cp -f "$SCRIPTS_DIR/patches/aurora/vantage-glass.css" "$AURORA_FW_CSS"
 	echo "theme-aurora: vantage glass patch installed to admin-network-firewall-overview.css"
+fi
+
+# Aurora 登录页头像去绿圈底色与 24px 尺寸限制，铺满圆角容器
+AURORA_LOGIN_CSS="$PACKAGE_PATH/luci-theme-aurora/htdocs/luci-static/aurora/login.css"
+if [ -f "$AURORA_LOGIN_CSS" ] && [ -f "$SCRIPTS_DIR/patches/aurora/login-logo.css" ]; then
+	if ! grep -q 'alexwrt-aurora-login-logo' "$AURORA_LOGIN_CSS"; then
+		cat "$SCRIPTS_DIR/patches/aurora/login-logo.css" >> "$AURORA_LOGIN_CSS"
+		echo "theme-aurora: login-logo patch appended to login.css"
+	fi
 fi
 
 #无线默认 SSID / 国家码 / 加密 / 信道
@@ -253,15 +262,17 @@ RELOCATE_MENU() {
 	fi
 }
 
-RELOCATE_MENU "netbird" "$PACKAGE_PATH/luci-app-netbird" \
-	"admin/services/netbird" "admin/vpn/netbird"
-#openlist2 已重新预装进固件，菜单保留在上游「服务」下；qbittorrent 不预装
-#（由 luci-app-hub 按需安装），构建树里没有它。
-#Dockerman 用的是 lisaac 0.5.26（Lua 控制器），它自己就建了
-#entry({"admin","docker"}, firstchild())，顶层「Docker」菜单不需要额外处理。
-#雅典娜屏控刻意留在上游的「服务」下，不做菜单迁移：
-#它的页面里有 fs.exec('/etc/init.d/athena_led') 和写配置的操作，菜单键一动
-#就得连控制器一起兜，收益只是少一次点击。
+# 菜单位置调整：将常见高频代理、存储/影音与网络入口归位到对应分类下；
+# netbird 与 uugamebooster 已分别在自建 fork 内直接迁移到 admin/vpn/，无需构建期再改。
+RELOCATE_MENU "nikki" "$(PKG_DIR "luci-app-nikki" || true)" \
+	"admin/services/nikki" "admin/vpn/nikki"
+RELOCATE_MENU "openlist2" "$(PKG_DIR "luci-app-openlist2" || true)" \
+	"admin/services/openlist2" "admin/nas/openlist2"
+RELOCATE_MENU "rtp2httpd" "$(PKG_DIR "luci-app-rtp2httpd" || true)" \
+	"admin/services/rtp2httpd" "admin/nas/rtp2httpd"
+RELOCATE_MENU "upnp" "$(PKG_DIR "luci-app-upnp" || true)" \
+	"admin/services/upnp" "admin/network/upnp"
+
 #NATMap 上游本来就在「网络」，之前这里有个 s/network/services/g 把它搬进了
 #「服务」，现在搬回去。写成显式反向替换，上游哪天又改回 services 也能纠正。
 RELOCATE_MENU "natmapt" "$PACKAGE_PATH/luci-app-natmapt" \
@@ -277,7 +288,8 @@ RELOCATE_MENU "natmapt" "$PACKAGE_PATH/luci-app-natmapt" \
 #  · openclash 有 90 处引用散在 36 个文件，含保存后的 DISP.build_url 跳转和
 #    <script src> 里的 translate_js；
 #改别人的代码容易在上游更新时静默失效，所以统一按上游位置放，不折腾。
-#（uu 加速器已在自建 fork alexzhong233/luci-app-uugamebooster 中迁移到 admin/vpn/uuplugin。）
+#（uu 加速器已在自建 fork alexzhong233/luci-app-uugamebooster 中迁移到 admin/vpn/uuplugin；
+#NetBird 已在自建 fork alexzhong233/luci-app-netbird 中迁移到 admin/vpn/netbird。）
 
 #修复 luci-app-uugamebooster 打包期 postinst 失败
 #

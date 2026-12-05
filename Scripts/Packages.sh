@@ -246,8 +246,8 @@ UPDATE_NESTED_PACKAGE "luci-app-athena-led" \
 UPDATE_TOPLEVEL_PACKAGE "luci-app-harbor-file" "destan19/luci-app-harbor-file" "main"
 # 自建 NSS 状态页：已同时兼容 OWRT 的 nss-wifi-drv（/sys/kernel/debug/39000000.nss/）
 # 与 LibWrt 的 qca-nss-drv + ecm（/sys/kernel/debug/qca-nss-drv/stats/、/ecm/），
-# 仓库根目录就是包本身（Makefile 在根上），所以走 TOPLEVEL。
-UPDATE_TOPLEVEL_PACKAGE "luci-app-nss-status" "alexzhong233/luci-app-nss-status" "main"
+# 统一收在自建合集仓库 alexzhong233/alexwrt-packages 子目录下，走 NESTED 提取（共用缓存）。
+UPDATE_NESTED_PACKAGE "luci-app-nss-status" "alexzhong233/alexwrt-packages" "main" "luci-app-nss-status"
 # ECM 控制页，供 LibWrt（qca-nss-drv + qca-nss-ecm）调整加速引擎。
 # 状态展示已统一交给上面的自建 luci-app-nss-status，不再额外引入功能重合的 luci-app-nss。
 UPDATE_TOPLEVEL_PACKAGE "luci-app-nssecm" "Arthur97172/luci-app-nssecm" "main"
@@ -258,7 +258,10 @@ UPDATE_TOPLEVEL_PACKAGE "luci-app-nssecm" "Arthur97172/luci-app-nssecm" "main"
 # luci-app-workbuddy2api —— 那两个仓库仍可单独安装，但固件只引入这一个，
 # 避免同一套 ctl 装两遍、菜单重复。qBittorrent 由页面按需安装，openlist2 原生版
 # 在下方单独预装进固件。
-UPDATE_TOPLEVEL_PACKAGE "luci-app-hub" "alexzhong233/luci-app-hub" "main"
+UPDATE_NESTED_PACKAGE "luci-app-hub" "alexzhong233/alexwrt-packages" "main" "luci-app-hub"
+
+# 自建存储健康检测（eMMC + USB/SATA/NVMe SMART，替代旧 LuCI/luci-app-emmc-health）
+UPDATE_NESTED_PACKAGE "luci-app-storage-health" "alexzhong233/alexwrt-packages" "main" "luci-app-storage-health"
 
 # 订阅转换（alexwrt-subgen）：Go 服务 + LuCI 控制台 + rpcd 插件。
 # 包不在仓库根，而在 luci-app/ 子目录，所以走 NESTED 提取。
@@ -270,7 +273,7 @@ UPDATE_NESTED_PACKAGE "luci-app-subgen" "alexzhong233/alexwrt-subgen" "main" "lu
 # 顺带删掉原来那 40 行补丁：mchome 的 GNUmakefile 会把多个 .c 塞进同一个
 # gcc -c -o，和 ccache 包装器冲突，才需要替换整个 Build/Compile；官方 Makefile
 # 没这问题。老版的 PKG_VERSION=svn1112 也不合 APK 的版本号规则，官方版是日期式。
-# Fork 自 looong-cat/luci-app-netbird，已合入 PassWall 兼容工具页签（VPN → NetBird → 兼容工具）与守护脚本。
+# Fork 自 looong-cat/luci-app-netbird，已合入 PassWall 兼容工具页签（VPN → NetBird → 兼容工具）与守护脚本（菜单直接在 fork 内置于 VPN 下）。
 UPDATE_NESTED_PACKAGE "luci-app-netbird" "alexzhong233/luci-app-netbird" "main" "luci-app-netbird"
 
 # NetBird is a Go package in the OpenWrt packages feed. Reuse the feed copy
