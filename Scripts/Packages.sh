@@ -251,10 +251,6 @@ UPDATE_TOPLEVEL_PACKAGE "luci-app-nss-status" "alexzhong233/luci-app-nss-status"
 # ECM 控制页，供 LibWrt（qca-nss-drv + qca-nss-ecm）调整加速引擎。
 # 状态展示已统一交给上面的自建 luci-app-nss-status，不再额外引入功能重合的 luci-app-nss。
 UPDATE_TOPLEVEL_PACKAGE "luci-app-nssecm" "Arthur97172/luci-app-nssecm" "main"
-# NetBird × PassWall 共存：规则守护（nft monitor 事件驱动）+ LuCI 状态页。
-# 以前拆成两半——页面在 LuCI/，三个脚本在 Files/ 覆盖层——现在合成一个包，
-# 全部由仓库安装，路径不变（/usr/bin/netbird-*、/etc/init.d/netbird-passwall-compat-watch）。
-UPDATE_TOPLEVEL_PACKAGE "luci-app-netbird-tools" "alexzhong233/luci-app-netbird-tools" "main"
 # 服务合集（luci-app-hub）：qBittorrent / OpenList / 1Panel / WorkBuddy2API / Magpie
 # Magpie 是 Docker 镜像（ghcr.io/yetone/magpie），没有 OpenWrt 包，不进固件；
 # 固件里带的是 hub 的页面与 hub-ctl，镜像在页面上点「安装」时才拉。
@@ -274,7 +270,8 @@ UPDATE_NESTED_PACKAGE "luci-app-subgen" "alexzhong233/alexwrt-subgen" "main" "lu
 # 顺带删掉原来那 40 行补丁：mchome 的 GNUmakefile 会把多个 .c 塞进同一个
 # gcc -c -o，和 ccache 包装器冲突，才需要替换整个 Build/Compile；官方 Makefile
 # 没这问题。老版的 PKG_VERSION=svn1112 也不合 APK 的版本号规则，官方版是日期式。
-UPDATE_NESTED_PACKAGE "luci-app-netbird" "looong-cat/luci-app-netbird" "main" "luci-app-netbird"
+# Fork 自 looong-cat/luci-app-netbird，已合入 PassWall 兼容工具页签（VPN → NetBird → 兼容工具）与守护脚本。
+UPDATE_NESTED_PACKAGE "luci-app-netbird" "alexzhong233/luci-app-netbird" "main" "luci-app-netbird"
 
 # NetBird is a Go package in the OpenWrt packages feed. Reuse the feed copy
 # when available; otherwise fetch only net/netbird into the build tree.
@@ -409,6 +406,78 @@ fi
 #   speedtestcli  —— 同仓 applications/speedtestcli，装的是预编译二进制
 #   luci-lib-iform —— LinkEase 的 NAS LuCI 仓库，systools 要求 >=1.1
 UPDATE_PACKAGE "speedtestcli" "linkease/openwrt-app-actions" "main" "pkg"
+# 上游 speedtestcli/Makefile 指向的 http://fw.koolcenter.com/binary/SpeedTestCli/
+# 已 404 失效；改写为直接从 Ookla 官方源下载同版本 1.2.0 静态二进制并仍安装到 /usr/bin/speedtest。
+if [ -f "./package/speedtestcli/Makefile" ]; then
+	cat <<'EOF' > ./package/speedtestcli/Makefile
+include $(TOPDIR)/rules.mk
+
+PKG_NAME:=speedtestcli
+PKG_VERSION:=1.2.0
+PKG_RELEASE:=3
+
+ifeq ($(ARCH),aarch64)
+  PKG_ARCH_SUFFIX:=aarch64
+  PKG_HASH:=3953d231da3783e2bf8904b6dd72767c5c6e533e163d3742fd0437affa431bd3
+else ifeq ($(ARCH),arm)
+  ARM_CPU_FEATURES:=$(word 2,$(subst +, ,$(call qstrip,$(CONFIG_CPU_TYPE))))
+  ifeq ($(ARM_CPU_FEATURES),)
+    PKG_ARCH_SUFFIX:=armel
+    PKG_HASH:=629a455a2879224bd0dbd4b36d8c721dda540717937e4660b4d2c966029466bf
+  else
+    PKG_ARCH_SUFFIX:=armhf
+    PKG_HASH:=e45fcdebbd8a185553535533dd032d6b10bc8c64eee4139b1147b9c09835d08d
+  endif
+else ifeq ($(ARCH),i386)
+  PKG_ARCH_SUFFIX:=i386
+  PKG_HASH:=9ff7e18dbae7ee0e03c66108445a2fb6ceea6c86f66482e1392f55881b772fe8
+else ifeq ($(ARCH),x86_64)
+  PKG_ARCH_SUFFIX:=x86_64
+  PKG_HASH:=5690596c54ff9bed63fa3732f818a05dbc2db19ad36ed68f21ca5f64d5cfeeb7
+endif
+
+PKG_SOURCE:=ookla-speedtest-$(PKG_VERSION)-linux-$(PKG_ARCH_SUFFIX).tgz
+PKG_SOURCE_URL:=https://install.speedtest.net/app/cli
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)-$(PKG_ARCH_SUFFIX)
+
+PKG_BUILD_PARALLEL:=1
+PKG_USE_MIPS16:=0
+
+include $(INCLUDE_DIR)/package.mk
+
+define Package/$(PKG_NAME)
+	SECTION:=net
+	CATEGORY:=Network
+	SUBMENU:=Web Servers/Proxies
+	TITLE:=SpeedTestCli - network speed test
+	URL:=https://www.speedtest.net
+	DEPENDS:=@(aarch64||arm||i386||x86_64) +ca-certificates
+endef
+
+define Package/$(PKG_NAME)/description
+  SpeedTestCli is a network speed test command (Ookla official CLI)
+endef
+
+define Build/Prepare
+	mkdir -p $(PKG_BUILD_DIR)
+	$(TAR) -zxf $(DL_DIR)/$(PKG_SOURCE) -C $(PKG_BUILD_DIR)
+endef
+
+define Build/Configure
+endef
+
+define Build/Compile
+endef
+
+define Package/$(PKG_NAME)/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/speedtest $(1)/usr/bin/speedtest
+endef
+
+$(eval $(call BuildPackage,$(PKG_NAME)))
+EOF
+	echo "Rewrote package/speedtestcli/Makefile to use official Ookla CLI mirror"
+fi
 UPDATE_NESTED_PACKAGE "luci-lib-iform" "linkease/nas-packages-luci" "main" "luci/luci-lib-iform"
 
 # iStore 商店及其任务组件来自同一仓库的嵌套软件包目录。

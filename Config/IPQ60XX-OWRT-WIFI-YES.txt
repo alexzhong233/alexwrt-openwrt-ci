@@ -39,12 +39,8 @@ CONFIG_PACKAGE_luci-app-emmc-health=y
 # 固件内置：NetBird、Dockerman、PassWall、Nikki
 # 暂不编译（=n，避免编完不发布白占耗时与缓存）：OpenClash、subgen、HomeProxy、PassWall2
 CONFIG_PACKAGE_netbird=y
+# 已并入 alexzhong233/luci-app-netbird 的「兼容工具」子页签（含 off/watch 守护、补规则、wt0 检查与日志）。
 CONFIG_PACKAGE_luci-app-netbird=y
-# NetBird 工具页：看 wt0 转发规则在不在、兼容守护有没有被误开，
-# 并能直接切 off/watch 模式、补规则、重启 netbird、看日志。
-# 页面 + 三个脚本来自独立仓库 alexzhong233/luci-app-netbird-tools，
-# 由 Packages.sh 的 UPDATE_TOPLEVEL_PACKAGE 拉进 package/。
-CONFIG_PACKAGE_luci-app-netbird-tools=y
 CONFIG_PACKAGE_luci-i18n-netbird-zh-cn=y
 # luci-app-netbird 把 conntrack 写在 LUCI_EXTRA_DEPENDS 里（只为进包元数据，
 # 故意不触发 SDK 编译）。不在这里显式选上，固件打包阶段 apk 只能找到 local

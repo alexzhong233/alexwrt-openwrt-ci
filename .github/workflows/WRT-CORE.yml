@@ -511,8 +511,33 @@ jobs:
         if: ${{ !inputs.WRT_TEST }}
         run: |
           cd ./wrt/
+          set -o pipefail
 
-          make download -j$(nproc)
+          DL_LOG="$GITHUB_WORKSPACE/download.log"
+          DL_RETRY_LOG="$GITHUB_WORKSPACE/download-retry.log"
+          DL_ERR_RE='^[[:space:]]*ERROR: .* failed to build\.|^make (tools|toolchain|package|target)/download: build failed'
+
+          DL_FAILED=0
+          if ! make download -j$(nproc) 2>&1 | tee "$DL_LOG"; then
+            DL_FAILED=1
+          elif grep -Eq "$DL_ERR_RE" "$DL_LOG"; then
+            DL_FAILED=1
+          fi
+
+          if [ "$DL_FAILED" -eq 1 ]; then
+            echo "::warning::make download 存在失败项，改用 -j1 V=s 重试并打印详细错误"
+            RETRY_FAILED=0
+            if ! make download -j1 V=s 2>&1 | tee "$DL_RETRY_LOG"; then
+              RETRY_FAILED=1
+            elif grep -Eq "$DL_ERR_RE" "$DL_RETRY_LOG"; then
+              RETRY_FAILED=1
+            fi
+            if [ "$RETRY_FAILED" -eq 1 ]; then
+              echo "::error::make download 重试仍失败，提前终止以避免空耗编译时间："
+              grep -E "$DL_ERR_RE" "$DL_RETRY_LOG" || true
+              exit 1
+            fi
+          fi
 
       - name: Compile Firmware
         if: ${{ !inputs.WRT_TEST }}
@@ -563,6 +588,21 @@ jobs:
         with:
           path: ./wrt/dl
           key: ${{env.WRT_DL_CACHE_KEY}}
+
+      - name: Prune Stale Build Cache Before Save
+        if: ${{ !inputs.WRT_TEST && success() && steps.cache-restore.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          GH_REPO: ${{github.repository}}
+        run: |
+          gh cache list --repo "$GH_REPO" --limit 100 --json id,key \
+            --jq '.[] | select((.key | startswith("'"${WRT_CACHE_PREFIX}-"'")) and (.key != "'"${WRT_CACHE_KEY}"'")) | .id' |
+            while read -r CACHE_ID; do
+              [ -n "$CACHE_ID" ] || continue
+              echo "pruning stale build cache: $CACHE_ID"
+              gh cache delete "$CACHE_ID" --repo "$GH_REPO" || true
+            done
 
       - name: Save Build Cache
         if: ${{ !inputs.WRT_TEST && success() && steps.cache-restore.outputs.cache-hit != 'true' }}
