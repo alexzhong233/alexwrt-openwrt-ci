@@ -82,10 +82,10 @@ CONFIG_PACKAGE_easytier=y
 CONFIG_PACKAGE_easytier-noweb=n
 CONFIG_PACKAGE_luci-app-easytier=y
 CONFIG_PACKAGE_luci-i18n-easytier-zh-cn=y
-# Tailscale 异地组网（asvow/luci-app-tailscale + Vantage 仪表盘 Tailscale 卡片）
+# Tailscale 异地组网（官方源 luci-app-tailscale-community + Vantage 仪表盘 Tailscale 卡片）
 CONFIG_PACKAGE_tailscale=y
-CONFIG_PACKAGE_luci-app-tailscale=y
-CONFIG_PACKAGE_luci-i18n-tailscale-zh-cn=y
+CONFIG_PACKAGE_luci-app-tailscale-community=y
+CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y
 # Vantage 主题（主题设置已内置在 luci-theme-vantage 内，无独立 config 包）与仪表盘
 CONFIG_PACKAGE_luci-theme-vantage=y
 CONFIG_PACKAGE_luci-i18n-vantage-theme-zh-cn=y
