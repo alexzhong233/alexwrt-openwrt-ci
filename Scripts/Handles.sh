@@ -51,13 +51,17 @@ FIX "theme-aurora" "$PACKAGE_PATH/luci-app-aurora-config" find \
 	"$PACKAGE_PATH/luci-app-aurora-config/root/usr/share/aurora/" -type f -name '*.template' -exec sed -i \
 	"s/nav_type '.*'/nav_type 'dropdown'/g; s/struct_radius_base '.*'/struct_radius_base '0.125rem'/g" {} +
 
-# Vantage 仪表盘适配 Aurora 毛玻璃透明度、深浅色与 <header> 重置（去除卡片标题白道）
-AURORA_DASH_CSS="$PACKAGE_PATH/luci-theme-aurora/htdocs/luci-static/aurora/patches/admin-dashboard.css"
-if [ -f "$AURORA_DASH_CSS" ] && [ -f "$SCRIPTS_DIR/patches/aurora/vantage-glass.css" ]; then
-	if ! grep -q 'alexwrt-vantage-aurora-glass' "$AURORA_DASH_CSS"; then
+# Vantage 仪表盘与防火墙概览页适配 Aurora 毛玻璃透明度、深浅色与 <header> 重置（去除标题白道）
+AURORA_PATCH_DIR="$PACKAGE_PATH/luci-theme-aurora/htdocs/luci-static/aurora/patches"
+AURORA_DASH_CSS="$AURORA_PATCH_DIR/admin-dashboard.css"
+AURORA_FW_CSS="$AURORA_PATCH_DIR/admin-network-firewall-overview.css"
+if [ -d "$AURORA_PATCH_DIR" ] && [ -f "$SCRIPTS_DIR/patches/aurora/vantage-glass.css" ]; then
+	if [ -f "$AURORA_DASH_CSS" ] && ! grep -q 'alexwrt-vantage-aurora-glass' "$AURORA_DASH_CSS"; then
 		cat "$SCRIPTS_DIR/patches/aurora/vantage-glass.css" >> "$AURORA_DASH_CSS"
 		echo "theme-aurora: vantage glass patch appended to admin-dashboard.css"
 	fi
+	cp -f "$SCRIPTS_DIR/patches/aurora/vantage-glass.css" "$AURORA_FW_CSS"
+	echo "theme-aurora: vantage glass patch installed to admin-network-firewall-overview.css"
 fi
 
 #无线默认 SSID / 国家码 / 加密 / 信道

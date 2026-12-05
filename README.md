@@ -48,7 +48,7 @@
 | 类别 | 内容 |
 |---|---|
 | 代理 / 管理 | PassWall、Nikki（含 `mihomo-meta`）、NetBird（含「VPN → NetBird → 兼容工具」页签；原生 CLI，`netbird up` 不包装）、原生 WireGuard（`kmod-wireguard` / `wireguard-tools` / `luci-proto-wireguard` / `rpcd-mod-wireguard`）、Dockerman |
-| 主题 / 面板 | Aurora（默认，不装其余主题）、`luci-app-vantage` 仪表盘（含 `luci-app-vantage-traffic` 单设备流量扩展及 Aurora 毛玻璃样式适配） |
+| 主题 / 面板 | Aurora（默认，不装其余主题）、`luci-app-vantage` 仪表盘与防火墙概览页（含 `luci-app-vantage-traffic` 单设备流量扩展及 Aurora 毛玻璃样式适配） |
 | 存储 / 媒体 | `openlist2`（含 `luci-app-openlist2`）、原生 `Lucky`（DDNS / ACME / 反代）、Harbor File、KMS |
 | 应用过滤 | OpenAppFilter（`appfilter` / `kmod-oaf` / `luci-app-oaf`，「服务 → 应用过滤」）、athena-led |
 | 游戏加速 | UU（fork 版，共存引擎，「VPN → UU 加速器」）、RTP2HTTPD |
