@@ -168,6 +168,8 @@ UPDATE_PACKAGE "kucat" "sirpdboy/luci-theme-kucat" "master"
 UPDATE_PACKAGE "kucat-config" "sirpdboy/luci-app-kucat-config" "master"
 UPDATE_PACKAGE "shadcn" "eamonxg/luci-theme-shadcn" "main"
 UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
+# 仅提取 MaoFan 主题本体，不引入 luci-app-maofan / maofan-data / maofan-stun（会与 luci-app-vantage 主页冲突）
+UPDATE_NESTED_PACKAGE "luci-theme-maofan" "huladabang/luci-theme-maofan" "main" "packages/luci-theme-maofan"
 
 UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
 # Nikki + 它的 mihomo 内核。官方 feeds（immortalwrt/packages）里没有 mihomo 包，
@@ -286,6 +288,23 @@ if ! find ./feeds/packages ./package -type d -path '*/netbird' 2>/dev/null | gre
 	cp -a "$NETBIRD_TMP/openwrt-packages/net/netbird/." ./package/netbird/
 	if [ ! -f ./package/netbird/Makefile ]; then
 		echo "::error::netbird Makefile missing after sparse checkout" >&2
+		exit 1
+	fi
+fi
+
+# Tailscale LuCI（asvow/luci-app-tailscale，根目录即为包本身）+ tailscale 本体兜底
+UPDATE_TOPLEVEL_PACKAGE "luci-app-tailscale" "asvow/luci-app-tailscale" "main"
+if ! find ./feeds/packages ./package -type d -path '*/tailscale' 2>/dev/null | grep -q .; then
+	TAILSCALE_TMP=$(mktemp -d)
+	clone_repo "openwrt/packages" "" "$TAILSCALE_TMP/openwrt-packages" --filter=blob:none --sparse
+	if ! git -C "$TAILSCALE_TMP/openwrt-packages" sparse-checkout set net/tailscale; then
+		echo "::error::Failed to sparse-checkout net/tailscale from openwrt/packages" >&2
+		exit 1
+	fi
+	mkdir -p ./package/tailscale
+	cp -a "$TAILSCALE_TMP/openwrt-packages/net/tailscale/." ./package/tailscale/
+	if [ ! -f ./package/tailscale/Makefile ]; then
+		echo "::error::tailscale Makefile missing after sparse checkout" >&2
 		exit 1
 	fi
 fi
