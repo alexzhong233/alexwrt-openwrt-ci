@@ -1,0 +1,50 @@
+
+/* alexwrt-vantage-aurora-glass */
+body[data-page="admin-dashboard"] .vt-app {
+	--v-surface: var(--surface);
+	--v-surface-2: var(--surface-sunken);
+	--v-surface-3: var(--hover-faint);
+	--v-line: var(--hairline);
+	--v-line-2: var(--hairline);
+	--v-text: var(--text);
+	--v-text-2: var(--text-muted);
+	--v-text-3: var(--text-subtle);
+	--v-accent: var(--brand);
+	--v-accent-ink: var(--on-brand);
+	--v-accent-soft: color-mix(in srgb, var(--brand) 14%, transparent);
+	--v-ok: var(--success);
+	--v-ok-soft: color-mix(in srgb, var(--success) 14%, transparent);
+	--v-warn: var(--warning);
+	--v-warn-soft: color-mix(in srgb, var(--warning) 16%, transparent);
+	--v-err: var(--danger);
+	--v-err-soft: color-mix(in srgb, var(--danger) 14%, transparent);
+	--v-info: var(--info);
+	--v-info-soft: color-mix(in srgb, var(--info) 14%, transparent);
+}
+
+body[data-bg][data-page="admin-dashboard"] .vt-app {
+	--v-surface: color-mix(in srgb, var(--surface) var(--main-bg-alpha, 67%), transparent);
+	--v-surface-2: color-mix(in srgb, var(--surface-sunken) var(--main-bg-alpha, 67%), transparent);
+	--v-surface-3: color-mix(in srgb, var(--hover-faint) calc(var(--main-bg-alpha, 67%) + 12%), transparent);
+}
+
+body[data-page="admin-dashboard"] .vt-app :is(header, footer),
+body[data-bg][data-page="admin-dashboard"] .vt-app :is(header, footer) {
+	position: static;
+	z-index: auto;
+	background: transparent;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	box-shadow: none;
+}
+
+body[data-bg][data-page="admin-dashboard"] .vt-app :is(.vt-tile, .vt-chip, .vt-editbar, .vt-radios) {
+	-webkit-backdrop-filter: blur(var(--main-bg-blur, 16px)) saturate(150%);
+	backdrop-filter: blur(var(--main-bg-blur, 16px)) saturate(150%);
+}
+
+body[data-bg][data-page="admin-dashboard"] .vt-app :is(.vt-drawer, .vt-pop, .vt-menu) {
+	background: color-mix(in srgb, var(--surface) 92%, transparent);
+	-webkit-backdrop-filter: blur(var(--main-bg-blur, 20px)) saturate(150%);
+	backdrop-filter: blur(var(--main-bg-blur, 20px)) saturate(150%);
+}

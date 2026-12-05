@@ -51,6 +51,15 @@ FIX "theme-aurora" "$PACKAGE_PATH/luci-app-aurora-config" find \
 	"$PACKAGE_PATH/luci-app-aurora-config/root/usr/share/aurora/" -type f -name '*.template' -exec sed -i \
 	"s/nav_type '.*'/nav_type 'dropdown'/g; s/struct_radius_base '.*'/struct_radius_base '0.125rem'/g" {} +
 
+# Vantage 仪表盘适配 Aurora 毛玻璃透明度、深浅色与 <header> 重置（去除卡片标题白道）
+AURORA_DASH_CSS="$PACKAGE_PATH/luci-theme-aurora/htdocs/luci-static/aurora/patches/admin-dashboard.css"
+if [ -f "$AURORA_DASH_CSS" ] && [ -f "$SCRIPTS_DIR/patches/aurora/vantage-glass.css" ]; then
+	if ! grep -q 'alexwrt-vantage-aurora-glass' "$AURORA_DASH_CSS"; then
+		cat "$SCRIPTS_DIR/patches/aurora/vantage-glass.css" >> "$AURORA_DASH_CSS"
+		echo "theme-aurora: vantage glass patch appended to admin-dashboard.css"
+	fi
+fi
+
 #无线默认 SSID / 国家码 / 加密 / 信道
 #
 #首次启动由 /sbin/wifi config 调 ucode /lib/wifi/mac80211.uc 生成
