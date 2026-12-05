@@ -292,38 +292,6 @@ if ! find ./feeds/packages ./package -type d -path '*/netbird' 2>/dev/null | gre
 	fi
 fi
 
-# Tailscale 本体 + 官方 luci-app-tailscale-community 兜底（不引入冲突的第三方 asvow/luci-app-tailscale）
-if ! find ./feeds/packages ./package -type d -path '*/tailscale' 2>/dev/null | grep -q .; then
-	TAILSCALE_TMP=$(mktemp -d)
-	clone_repo "openwrt/packages" "" "$TAILSCALE_TMP/openwrt-packages" --filter=blob:none --sparse
-	if ! git -C "$TAILSCALE_TMP/openwrt-packages" sparse-checkout set net/tailscale; then
-		echo "::error::Failed to sparse-checkout net/tailscale from openwrt/packages" >&2
-		exit 1
-	fi
-	mkdir -p ./package/tailscale
-	cp -a "$TAILSCALE_TMP/openwrt-packages/net/tailscale/." ./package/tailscale/
-	rm -rf "$TAILSCALE_TMP"
-	if [ ! -f ./package/tailscale/Makefile ]; then
-		echo "::error::tailscale Makefile missing after sparse checkout" >&2
-		exit 1
-	fi
-fi
-if ! find ./feeds/luci ./package -type d -path '*/luci-app-tailscale-community' 2>/dev/null | grep -q .; then
-	TAILSCALE_LUCI_TMP=$(mktemp -d)
-	clone_repo "openwrt/luci" "" "$TAILSCALE_LUCI_TMP/openwrt-luci" --filter=blob:none --sparse
-	if ! git -C "$TAILSCALE_LUCI_TMP/openwrt-luci" sparse-checkout set applications/luci-app-tailscale-community; then
-		echo "::error::Failed to sparse-checkout applications/luci-app-tailscale-community from openwrt/luci" >&2
-		exit 1
-	fi
-	mkdir -p ./package/luci-app-tailscale-community
-	cp -a "$TAILSCALE_LUCI_TMP/openwrt-luci/applications/luci-app-tailscale-community/." ./package/luci-app-tailscale-community/
-	rm -rf "$TAILSCALE_LUCI_TMP"
-	if [ ! -f ./package/luci-app-tailscale-community/Makefile ]; then
-		echo "::error::luci-app-tailscale-community Makefile missing after sparse checkout" >&2
-		exit 1
-	fi
-fi
-
 # OpenAppFilter is a three-package stack (appfilter / kmod-oaf / luci-app-oaf).
 # Copy the package directories explicitly because the upstream repository has no
 # top-level Makefile.
