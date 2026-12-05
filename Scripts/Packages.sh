@@ -168,8 +168,6 @@ UPDATE_PACKAGE "kucat" "sirpdboy/luci-theme-kucat" "master"
 UPDATE_PACKAGE "kucat-config" "sirpdboy/luci-app-kucat-config" "master"
 UPDATE_PACKAGE "shadcn" "eamonxg/luci-theme-shadcn" "main"
 UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
-# 仅提取 MaoFan 主题本体，不引入 luci-app-maofan / maofan-data / maofan-stun（会与 luci-app-vantage 主页冲突）
-UPDATE_NESTED_PACKAGE "luci-theme-maofan" "huladabang/luci-theme-maofan" "main" "packages/luci-theme-maofan"
 
 UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
 # Nikki + 它的 mihomo 内核。官方 feeds（immortalwrt/packages）里没有 mihomo 包，
