@@ -112,6 +112,7 @@ CONFIG_PACKAGE_luci-i18n-lucky-zh-cn=y
 CONFIG_PACKAGE_wireguard-tools=y
 CONFIG_PACKAGE_luci-proto-wireguard=y
 CONFIG_PACKAGE_rpcd-mod-wireguard=y
+CONFIG_PACKAGE_luci-app-wg-topo=y
 # 仅装 luci-app-vantage 仪表盘，不装 luci-theme-vantage 主题（避免在 Aurora 主题下打开仪表盘被重定向回 overview）
 CONFIG_PACKAGE_luci-app-vantage=y
 CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=y

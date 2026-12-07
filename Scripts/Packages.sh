@@ -263,6 +263,9 @@ UPDATE_NESTED_PACKAGE "luci-app-hub" "alexzhong233/alexwrt-packages" "main" "luc
 # 自建存储健康检测（eMMC + USB/SATA/NVMe SMART，替代旧 LuCI/luci-app-emmc-health）
 UPDATE_NESTED_PACKAGE "luci-app-storage-health" "alexzhong233/alexwrt-packages" "main" "luci-app-storage-health"
 
+# 自建通用 WireGuard 实时星型拓扑与节点管理页（「VPN → WireGuard 拓扑」）
+UPDATE_NESTED_PACKAGE "luci-app-wg-topo" "alexzhong233/alexwrt-packages" "main" "luci-app-wg-topo"
+
 # 订阅转换（alexwrt-subgen）：Go 服务 + LuCI 控制台 + rpcd 插件。
 # 包不在仓库根，而在 luci-app/ 子目录，所以走 NESTED 提取。
 UPDATE_NESTED_PACKAGE "luci-app-subgen" "alexzhong233/alexwrt-subgen" "main" "luci-app"
