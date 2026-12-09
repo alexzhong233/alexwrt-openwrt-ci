@@ -70,6 +70,14 @@ CONFIG_PACKAGE_kmod-qca-nss-drv-vlan-mgr=y
 CONFIG_PACKAGE_kmod-pppoe=y
 CONFIG_NSS_DRV_PPPOE_ENABLE=y
 CONFIG_PACKAGE_kmod-qca-nss-drv-pppoe=y
+# 组播侦听（IGMP/MLD Snooping）：启用后 qca-nss-ecm 编译期同步打开
+# ECM_MULTICAST_ENABLE=y，为 IPTV/rtp2httpd 组播提供硬件卸载并避免 Wi-Fi 组播泛洪。
+CONFIG_PACKAGE_kmod-qca-mcs=y
+# NSS 硬件卸载 SQM（基于 qca-nss-drv-qdisc + qca-nss-drv-igs，提供 nss-zk.qos）：
+# 搭配 LuCI 界面使用（队列规则需选 fq_codel + nss-zk.qos，绑定 wan/pppoe-wan）。
+CONFIG_PACKAGE_sqm-scripts-nss=y
+CONFIG_PACKAGE_luci-app-sqm=y
+CONFIG_PACKAGE_luci-i18n-sqm-zh-cn=y
 #
 # 注意：docker / uu / nikki / passwall 这四类本来就不走 NSS 卸载：
 #   docker 的 veth 是纯软件设备，NSS 不认识；uu 和代理靠 tproxy + mark 打标，

@@ -60,7 +60,7 @@
 | 线 | FullCone / NSS | 软件源 |
 |---|---|---|
 | OWRT | `fullconenat-sonic`、`nss-firmware` + `kmod-nss-wifi-drv` + `ATH11K_NSS_WIFI` | 南京大学 ImmortalWrt 镜像（`customfeeds.list.owrt`） |
-| LIBWRT | `kmod-nft-fullcone`、`qca-nss-drv` / `qca-nss-ecm` / `qca-nss-drv-pppoe` + `luci-app-nssecm` | 空模板，避免混源导致 `UNTRUSTED signature` / `kmod` ABI 冲突 |
+| LIBWRT | `kmod-nft-fullcone`、`qca-nss-drv` / `qca-nss-ecm` / `qca-nss-drv-pppoe` / `kmod-qca-mcs`、`sqm-scripts-nss`（`luci-app-sqm`） + `luci-app-nssecm` | 空模板，避免混源导致 `UNTRUSTED signature` / `kmod` ABI 冲突 |
 
 不预装（`=n`）：OpenClash、`luci-app-subgen`、HomeProxy、PassWall2、`luci-app-partexp`、ZeroTier、易有云文件管理器、qBittorrent 本体、`luci-app-netwizard`、旧 `luci-app-1panel` / `luci-app-workbuddy2api`。
 
