@@ -473,4 +473,27 @@ if [ -f "$DISKMAN_VIEW" ] && [ -f "$SCRIPTS_DIR/patches/diskman/disk_info.htm" ]
 	FIX "diskman" "$DISKMAN_DIR" cp -f "$SCRIPTS_DIR/patches/diskman/disk_info.htm" "$DISKMAN_VIEW"
 fi
 
+# Xbox 下载助手：上游 Makefile 写了 +dnsmasq 与 +nftables，会与 GENERAL.txt 的 dnsmasq-full
+# 冲突或触发虚拟包依赖校验告警；改为按 Kconfig 条件依赖真实包，保持上游运行期逻辑原样。
+XBOX_DIR="$PACKAGE_PATH/luci-app-xboxdownload-openwrt"
+XBOX_MK="$XBOX_DIR/feed/luci-app-xboxdownload-openwrt/Makefile"
+if [ -d "$XBOX_DIR" ]; then
+	if [ ! -f "$XBOX_MK" ]; then
+		echo "::error::luci-app-xboxdownload-openwrt Makefile missing at $XBOX_MK" >&2
+		exit 1
+	fi
+	if ! grep -q 'PACKAGE_dnsmasq-full:dnsmasq-full' "$XBOX_MK"; then
+		sed -i 's/ +dnsmasq / +PACKAGE_dnsmasq-full:dnsmasq-full +!PACKAGE_dnsmasq-full:dnsmasq /' "$XBOX_MK"
+	fi
+	if ! grep -q 'PACKAGE_nftables-json:nftables-json' "$XBOX_MK"; then
+		sed -i 's/ +nftables / +PACKAGE_nftables-json:nftables-json +!PACKAGE_nftables-json:nftables-nojson /' "$XBOX_MK"
+	fi
+	if ! grep -q 'PACKAGE_dnsmasq-full:dnsmasq-full' "$XBOX_MK" || \
+	   ! grep -q 'PACKAGE_nftables-json:nftables-json' "$XBOX_MK"; then
+		echo "::error::xboxdownload dnsmasq-full/nftables-json dependency patch failed" >&2
+		exit 1
+	fi
+	echo "xboxdownload: adapted DEPENDS for dnsmasq-full and nftables-json"
+fi
+
 

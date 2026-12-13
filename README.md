@@ -51,7 +51,7 @@
 | 主题 / 面板 | Aurora（默认，不装其余主题；含登录页头像去绿圈适配，并通过 `keep.d/luci-app-aurora-config` 刷机保留上传的壁纸、头像与字体）、`luci-app-vantage` 仪表盘与防火墙概览页（含 `luci-app-vantage-traffic` 单设备流量扩展及 Aurora 毛玻璃样式适配） |
 | 存储 / 媒体 | `openlist2`（含 `luci-app-openlist2`，「NAS → OpenList2」）、原生 `Lucky`（DDNS / ACME / 反代）、Harbor File、KMS |
 | 应用过滤 | OpenAppFilter（`appfilter` / `kmod-oaf` / `luci-app-oaf`，「服务 → 应用过滤」）、athena-led |
-| 游戏 / 影音 | UU（fork 版，共存引擎，「VPN → UU 加速器」）、RTP2HTTPD（「NAS → RTP2HTTPD」） |
+| 游戏 / 影音 | UU（fork 版，共存引擎，「VPN → UU 加速器」）、Xbox 下载助手（`luci-app-xboxdownload-openwrt`，「服务 → Xbox 下载助手」）、RTP2HTTPD（「NAS → RTP2HTTPD」） |
 | Docker | Docker、Docker Compose、`luci-app-hub`（5 页签：qBittorrent / OpenList / 1Panel / WorkBuddy2API / Magpie；数据目录优先 `/mnt/sda1`） |
 | 系统 / 网络工具 | `luci-app-systools`（speedtestcli 改走 Ookla 官方源）、`luci-app-storage-health`（「状态 → 存储健康检测」，支持 eMMC 与 USB/SATA/NVMe SMART）、UPnP（「网络 → UPnP」）、NATMap（「网络 → NATMap」） |
 

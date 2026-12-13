@@ -146,6 +146,9 @@ CONFIG_PACKAGE_luci-app-systools=y
 CONFIG_PACKAGE_luci-i18n-systools-zh-cn=y
 CONFIG_PACKAGE_luci-app-ttyd=y
 CONFIG_PACKAGE_luci-app-uugamebooster=y
+# Xbox 下载助手（Zachery-Liu/luci-app-xboxdownload-openwrt，「服务 → Xbox 下载助手」；
+# 内置 keep.d 保留 /etc/config/xboxdownload_openwrt；Handles.sh 仅适配 dnsmasq-full/nftables-json 依赖，保持上游原版行为）
+CONFIG_PACKAGE_luci-app-xboxdownload-openwrt=y
 CONFIG_PACKAGE_nikki=y
 CONFIG_PACKAGE_luci-app-nikki=y
 CONFIG_PACKAGE_mihomo-meta=y

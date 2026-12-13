@@ -387,6 +387,10 @@ UPDATE_PACKAGE "mosdns" "sbwml/luci-app-mosdns" "v5" "" "v2dat"
 #     公共 CDN 段重新塞回路由表，代理共存模式下国内 CDN 会被带进 UU 隧道。
 # 上游仍在 xiaodoudou/luci-app-uugamebooster，冲突时以那边为准重新对齐。
 UPDATE_PACKAGE "uugamebooster" "alexzhong233/luci-app-uugamebooster" "master" "pkg"
+# Xbox 下载助手（OpenWrt 24.10/25.12）：Makefile 位于 feed/luci-app-xboxdownload-openwrt/
+# 且通过 $(CURDIR)/../.. 引用仓库根目录的 package/stage.sh 与 docs/assets/logo.svg，
+# 必须整仓克隆（不可用 UPDATE_NESTED_PACKAGE）。
+UPDATE_PACKAGE "luci-app-xboxdownload-openwrt" "Zachery-Liu/luci-app-xboxdownload-openwrt" "main"
 UPDATE_PACKAGE "quickfile" "sbwml/luci-app-quickfile" "main"
 # OpenList 的 openlist2 预装进固件（用户要求：原生版挂本机数据比容器版省事）。
 # 源码来自 sbwml/luci-app-openlist2，仓库里同时有 openlist2 本体（Go 程序）和
