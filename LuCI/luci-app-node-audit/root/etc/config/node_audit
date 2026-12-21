@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+# 节点体检计划与 Nikki 流量/报错监控配置。
+
+config audit 'audit'
+	option enabled '1'
+	# weekly | daily | monthly | custom
+	option schedule 'weekly'
+	option weekday '1'
+	option hour '4'
+	option minute '0'
+	# schedule=custom 时直接作为 crontab 的 5 段表达式
+	option custom_cron ''
+	option bin_path '/usr/bin/node-audit'
+	option config_path '/etc/node-audit/config.json'
+	# 留空自动识别 Nikki / OpenClash 当前生效配置
+	option profile_path ''
+	option out_dir '/www/node-audit'
+	option workers '12'
+	option timeout_sec '7'
+	# 空格分隔的 provider 名称，体检时跳过
+	option skip_providers ''
+	option update_pure_group '0'
+	option pure_group_name '🧼 纯净IP'
+	option pure_min_nodes '2'
+	option tg_enabled '0'
+	option tg_bot_token ''
+	option tg_chat_id ''
+	option tg_proxy ''
+	# 留空自动使用本机 LAN 地址拼 http://<lan_ip>/node-audit/report.html
+	option tg_dashboard_url ''
+
+config monitor 'monitor'
+	option enabled '0'
+	# 开机自启 nikki-monitor（enabled=0 时此项无效）
+	option autostart '0'
+	# debug | info
+	option log_level 'debug'
+	# 1=同步至 persist_dir 以跨重启保留，0=仅内存（/tmp）运行（默认 0 保护闪存）
+	option persist '0'
+	option flush_interval '1800'
+	# 留空时若检测到已挂载 /mnt/sda1 则自动使用 /mnt/sda1/nikki_agg
+	option persist_dir ''
+	option api_url 'http://127.0.0.1:9090'

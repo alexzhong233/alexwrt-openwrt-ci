@@ -1,0 +1,13 @@
+{
+	"admin/vpn/node-audit": {
+		"title": "节点与流量监控",
+		"order": 75,
+		"action": {
+			"type": "view",
+			"path": "node-audit/main"
+		},
+		"depends": {
+			"acl": [ "luci-app-node-audit" ]
+		}
+	}
+}

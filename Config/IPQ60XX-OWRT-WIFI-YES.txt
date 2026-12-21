@@ -36,6 +36,11 @@ CONFIG_PACKAGE_luci-app-nss-status=y
 # 外接 USB/SATA/NVMe SMART 健康、寿命、实时写入与挂载监测，在「状态 → 概览」与
 # 「状态 → 存储健康检测」展示，自动拉取 mmc-utils 与 smartmontools。
 CONFIG_PACKAGE_luci-app-storage-health=y
+# 自建节点体检与流量监控（LuCI/node-audit + LuCI/luci-app-node-audit）：
+# 内置 Go 体检本体（/usr/bin/node-audit）与菜单「VPN → 节点与流量监控」，
+# 定时体检 + 纯净 IP 更新 + Nikki 流量/报错采集；配置见 /etc/config/node_audit。
+CONFIG_PACKAGE_node-audit=y
+CONFIG_PACKAGE_luci-app-node-audit=y
 
 # 固件内置：NetBird、Dockerman、PassWall、Nikki
 # 暂不编译（=n，避免编完不发布白占耗时与缓存）：OpenClash、subgen、HomeProxy、PassWall2
