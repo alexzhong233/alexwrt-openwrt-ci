@@ -157,6 +157,10 @@ CONFIG_PACKAGE_luci-app-xboxdownload-openwrt=y
 CONFIG_PACKAGE_nikki=y
 CONFIG_PACKAGE_luci-app-nikki=y
 CONFIG_PACKAGE_mihomo-meta=y
+# 官方 OpenWrt 25.12 AdGuardHome（程序与 /etc/adguardhome/adguardhome.yaml 进固件/overlay，
+# work_dir 建议指向内存盘 /tmp/adguardhome 避免 eMMC 磨损，内置 keep.d 刷机自动保留配置）
+CONFIG_PACKAGE_adguardhome=y
+CONFIG_PACKAGE_luci-app-adguardhome=y
 CONFIG_PACKAGE_luci-app-subgen=n
 CONFIG_PACKAGE_vlmcsd=y
 CONFIG_PACKAGE_luci-app-vlmcsd=y

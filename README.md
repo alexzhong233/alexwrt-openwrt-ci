@@ -47,7 +47,7 @@
 
 | 类别 | 内容 |
 |---|---|
-| 代理 / 管理 | PassWall、Nikki（「VPN → Nikki」，含 `mihomo-meta`）、节点体检与流量监控（`node-audit` + `luci-app-node-audit`，「VPN → 节点与流量监控」，自动识别 Nikki/OpenClash 配置 + Nikki 流量/报错采集）、NetBird（「VPN → NetBird」，含「兼容工具」页签；原生 CLI，`netbird up` 不包装）、原生 WireGuard（`kmod-wireguard` / `wireguard-tools` / `luci-proto-wireguard` / `rpcd-mod-wireguard`）、`luci-app-wg-topo`（「VPN → WireGuard 拓扑」，通用星型拓扑、节点管理与二维码模板导出）、Dockerman |
+| 代理 / 管理 | PassWall、Nikki（「VPN → Nikki」，含 `mihomo-meta`）、官方 AdGuardHome（`adguardhome` + `luci-app-adguardhome`）、节点体检与流量监控（`node-audit` + `luci-app-node-audit`，「VPN → 节点与流量监控」，自动识别 Nikki/OpenClash 配置 + Nikki 流量/报错采集）、NetBird（「VPN → NetBird」，含「兼容工具」页签；原生 CLI，`netbird up` 不包装）、原生 WireGuard（`kmod-wireguard` / `wireguard-tools` / `luci-proto-wireguard` / `rpcd-mod-wireguard`）、`luci-app-wg-topo`（「VPN → WireGuard 拓扑」，原生 WireGuard + Tailscale 实时星型拓扑、节点管理与二维码模板导出）、Dockerman |
 | 主题 / 面板 | Aurora（默认，不装其余主题；含登录页头像去绿圈适配，并通过 `keep.d/luci-app-aurora-config` 刷机保留上传的壁纸、头像与字体）、`luci-app-vantage` 仪表盘与防火墙概览页（含 `luci-app-vantage-traffic` 单设备流量扩展及 Aurora 毛玻璃样式适配） |
 | 存储 / 媒体 | `openlist2`（含 `luci-app-openlist2`，「NAS → OpenList2」）、原生 `Lucky`（DDNS / ACME / 反代）、Harbor File、KMS |
 | 应用过滤 | OpenAppFilter（`appfilter` / `kmod-oaf` / `luci-app-oaf`，「服务 → 应用过滤」）、athena-led |
