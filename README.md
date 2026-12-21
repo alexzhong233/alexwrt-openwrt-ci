@@ -76,14 +76,13 @@
 |---|---|
 | `.github/workflows/` | 编译入口、复用工作流、缓存清理 |
 | `Scripts/` | 构建期脚本（软件包下载、设置注入、上游修补） |
-| `LuCI/` | 仓内自建软件与 LuCI 应用（`node-audit`、`luci-app-node-audit`） |
 | `Config/` | 设备与软件包配置 |
 | `Files/RE-CS-02/` | 直接注入 rootfs 的文件 |
 | `backup/` | 归档的历史文档、旧版 LuCI/NetBird、辅助工具 |
 
 上游与刷机链接：
 
-- 自建 LuCI 插件合集：<https://github.com/alexzhong233/alexwrt-packages.git>（含 `luci-app-storage-health` / `luci-app-nss-status` / `luci-app-hub` / `luci-app-wg-topo` 等）
+- 自建 LuCI 插件合集：<https://github.com/alexzhong233/alexwrt-packages.git>（含 `luci-app-storage-health` / `luci-app-nss-status` / `luci-app-hub` / `luci-app-wg-topo` / `node-audit` / `luci-app-node-audit` 等）
 - OWRT 主线：<https://github.com/VIKINGYFY/immortalwrt.git>（`owrt`）
 - LIBWRT 线：<https://github.com/LiBwrt/LibWrt.git>（`25.12-nss`）
 - 高通 U-Boot（沉心）：<https://github.com/chenxin527/uboot-qsdk12.5-build.git>
