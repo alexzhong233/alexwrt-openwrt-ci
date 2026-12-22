@@ -44,18 +44,15 @@ if [ -f "$SRC_TREE/tools/po2lmo.py" ]; then
 	echo "chord: staged ./package/tools/po2lmo.py from source tree"
 fi
 
-# 3. 确定目标 musl triple 与交叉链接器
+# 3. 确定目标 musl triple（两个 crate 均为 100% 纯 Rust，直接使用 Rust 内置 rust-lld
+#    与 self-contained musl 静态库完成交叉链接，无需安装与 gcc-multilib 冲突的 gcc-aarch64-linux-gnu）
 case "${WRT_TARGET:-${WRT_CONFIG:-}}" in
 	*x86*|*X86*)
 		RUST_TARGET="x86_64-unknown-linux-musl"
-		CROSS_LINKER="x86_64-linux-gnu-gcc"
-		CROSS_APT_PKG="gcc-x86-64-linux-gnu"
 		EXPECTED_ELF="x86-64"
 		;;
 	*)
 		RUST_TARGET="aarch64-unknown-linux-musl"
-		CROSS_LINKER="aarch64-linux-gnu-gcc"
-		CROSS_APT_PKG="gcc-aarch64-linux-gnu"
 		EXPECTED_ELF="ARM aarch64"
 		;;
 esac
@@ -66,12 +63,6 @@ if ! command -v cargo >/dev/null 2>&1 || ! command -v rustup >/dev/null 2>&1; th
 	echo "chord: rustup/cargo not found, installing minimal stable toolchain..."
 	curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
 	export PATH="$HOME/.cargo/bin:$PATH"
-fi
-
-if ! command -v "$CROSS_LINKER" >/dev/null 2>&1; then
-	echo "chord: installing ${CROSS_APT_PKG} musl-tools..."
-	sudo apt-get update -qq
-	sudo apt-get install -yqq --no-install-recommends "$CROSS_APT_PKG" musl-tools
 fi
 
 rustup target add "$RUST_TARGET"
@@ -87,10 +78,8 @@ build_and_stage() {
 		exit 1
 	fi
 
-	echo "chord: building ${CRATE} (${RUST_TARGET}) from source..."
-	RUSTFLAGS="-C target-feature=+crt-static" \
-	CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$CROSS_LINKER" \
-	CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER="$CROSS_LINKER" \
+	echo "chord: building ${CRATE} (${RUST_TARGET}) from source with rust-lld..."
+	RUSTFLAGS="-C target-feature=+crt-static -C link-self-contained=yes -C linker=rust-lld" \
 	CARGO_TARGET_DIR="$TARGET_DIR" \
 	cargo build --release --target "$RUST_TARGET" --manifest-path "$MANIFEST"
 
