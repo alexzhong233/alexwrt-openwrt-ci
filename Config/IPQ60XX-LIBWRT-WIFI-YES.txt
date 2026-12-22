@@ -49,11 +49,7 @@ CONFIG_PACKAGE_luci-app-nss-status=y
 # 外接 USB/SATA/NVMe SMART 健康、寿命、实时写入与挂载监测，在「状态 → 概览」与
 # 「状态 → 存储健康检测」展示，自动拉取 mmc-utils 与 smartmontools。
 CONFIG_PACKAGE_luci-app-storage-health=y
-# 自建节点体检与流量监控（alexzhong233/alexwrt-packages：node-audit + luci-app-node-audit）：
-# 内置 Go 体检本体（/usr/bin/node-audit）与菜单「VPN → 节点与流量监控」，
-# 定时体检 + 纯净 IP 更新 + Nikki 流量/报错采集；配置见 /etc/config/node_audit。
-CONFIG_PACKAGE_node-audit=y
-CONFIG_PACKAGE_luci-app-node-audit=y
+# node-audit 与 luci-app-node-audit 已由 OpenWrt Chord 的 chord-addon-cleanip 替代，不再预装。
 # 配套 luci-app-nssecm 是 ECM 的配置表单（acceleration_engine 可选
 # auto / nss / sfe / ppe / nss-sfe），改完重启 /etc/init.d/qca-nss-ecm。
 CONFIG_PACKAGE_luci-app-nssecm=y
@@ -84,12 +80,12 @@ CONFIG_PACKAGE_sqm-scripts-nss=y
 CONFIG_PACKAGE_luci-app-sqm=y
 CONFIG_PACKAGE_luci-i18n-sqm-zh-cn=y
 #
-# 注意：docker / uu / nikki / passwall 这四类本来就不走 NSS 卸载：
+# 注意：docker / uu / chord 这三类本来就不走 NSS 卸载：
 #   docker 的 veth 是纯软件设备，NSS 不认识；uu 和代理靠 tproxy + mark 打标，
 #   ECM 见到标记就主动跳过。它们只会占用 conntrack，不会占用 NSS 连接表。
 
-# 固件内置：NetBird、Dockerman、PassWall、Nikki
-# 暂不编译（=n，避免编完不发布白占耗时与缓存）：OpenClash、subgen、HomeProxy、PassWall2
+# 固件内置：NetBird、Dockerman、OpenWrt Chord（替代 Nikki / PassWall / Xbox 下载助手）
+# 暂不编译（=n，避免编完不发布白占耗时与缓存）：PassWall、OpenClash、subgen、HomeProxy、PassWall2
 CONFIG_PACKAGE_netbird=y
 CONFIG_PACKAGE_luci-app-netbird=y
 CONFIG_PACKAGE_luci-i18n-netbird-zh-cn=y
@@ -110,7 +106,7 @@ CONFIG_PACKAGE_luci-app-dockerman=y
 CONFIG_PACKAGE_docker=y
 CONFIG_PACKAGE_dockerd=y
 CONFIG_PACKAGE_docker-compose=y
-CONFIG_PACKAGE_luci-app-passwall=y
+CONFIG_PACKAGE_luci-app-passwall=n
 # OpenClash 及 Ruby 运行时统一设为 =n（release 只发固件不发 apk，=m 编完即弃白占耗时）。
 # （unzip / ca-bundle 已被其它预装插件自动依赖为 =y，这里不再冗余保留 =m。）
 CONFIG_PACKAGE_luci-app-openclash=n
@@ -151,16 +147,18 @@ CONFIG_PACKAGE_luci-app-systools=y
 CONFIG_PACKAGE_luci-i18n-systools-zh-cn=y
 CONFIG_PACKAGE_luci-app-ttyd=y
 CONFIG_PACKAGE_luci-app-uugamebooster=y
-# Xbox 下载助手（Zachery-Liu/luci-app-xboxdownload-openwrt，「服务 → Xbox 下载助手」；
-# 内置 keep.d 保留 /etc/config/xboxdownload_openwrt；Handles.sh 仅适配 dnsmasq-full/nftables-json 依赖，保持上游原版行为）
-CONFIG_PACKAGE_luci-app-xboxdownload-openwrt=y
-CONFIG_PACKAGE_nikki=y
-CONFIG_PACKAGE_luci-app-nikki=y
-CONFIG_PACKAGE_mihomo-meta=y
-# 官方 OpenWrt 25.12 AdGuardHome（程序与 /etc/adguardhome/adguardhome.yaml 进固件/overlay，
-# work_dir 建议指向内存盘 /tmp/adguardhome 避免 eMMC 磨损，内置 keep.d 刷机自动保留配置）
-CONFIG_PACKAGE_adguardhome=y
-CONFIG_PACKAGE_luci-app-adguardhome=y
+# OpenWrt Chord 全家桶（「VPN → Chord」，含核心 + Tailscale tsnet + 离线 Zashboard +
+# 单核 .mrs 去广告 + 游戏 CDN 加速 + 节点纯净度审计；替代原 Nikki / mihomo-meta /
+# PassWall / AdGuardHome / node-audit / Xbox 下载助手）。
+CONFIG_PACKAGE_chord=y
+CONFIG_PACKAGE_chord-tsnet=y
+CONFIG_PACKAGE_chord-ui-zashboard=y
+CONFIG_PACKAGE_luci-app-chord=y
+CONFIG_PACKAGE_luci-i18n-chord-zh-cn=y
+CONFIG_PACKAGE_chord-addon-xbox=y
+CONFIG_PACKAGE_luci-i18n-chord-xbox-zh-cn=y
+CONFIG_PACKAGE_chord-addon-cleanip=y
+CONFIG_PACKAGE_luci-i18n-chord-cleanip-zh-cn=y
 CONFIG_PACKAGE_luci-app-subgen=n
 CONFIG_PACKAGE_vlmcsd=y
 CONFIG_PACKAGE_luci-app-vlmcsd=y

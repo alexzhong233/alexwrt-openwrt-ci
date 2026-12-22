@@ -47,11 +47,11 @@
 
 | 类别 | 内容 |
 |---|---|
-| 代理 / 管理 | PassWall、Nikki（「VPN → Nikki」，含 `mihomo-meta`）、官方 AdGuardHome（`adguardhome` + `luci-app-adguardhome`）、节点体检与流量监控（`node-audit` + `luci-app-node-audit`，「VPN → 节点与流量监控」，自动识别 Nikki/OpenClash 配置 + Nikki 流量/报错采集）、NetBird（「VPN → NetBird」，含「兼容工具」页签；原生 CLI，`netbird up` 不包装）、原生 WireGuard（`kmod-wireguard` / `wireguard-tools` / `luci-proto-wireguard` / `rpcd-mod-wireguard`）、`luci-app-wg-topo`（「VPN → WireGuard 拓扑」，原生 WireGuard + Tailscale 实时星型拓扑、节点管理与二维码模板导出）、Dockerman |
+| 代理 / 管理 | OpenWrt Chord 全家桶（「VPN → Chord」，含 `concord` 核心、单核 `.mrs` 去广告、`chord-tsnet` 用户态 Tailscale、`chord-ui-zashboard` 离线面板、`chord-addon-xbox` 游戏 CDN 加速与 `chord-addon-cleanip` 节点纯净度审计）、NetBird（「VPN → NetBird」，含「兼容工具」页签；原生 CLI，`netbird up` 不包装）、原生 WireGuard（`kmod-wireguard` / `wireguard-tools` / `luci-proto-wireguard` / `rpcd-mod-wireguard`）、`luci-app-wg-topo`（「VPN → WireGuard 拓扑」，原生 WireGuard + Tailscale 实时星型拓扑、节点管理与二维码模板导出）、Dockerman |
 | 主题 / 面板 | Aurora（默认，不装其余主题；含登录页头像去绿圈适配，并通过 `keep.d/luci-app-aurora-config` 刷机保留上传的壁纸、头像与字体）、`luci-app-vantage` 仪表盘与防火墙概览页（含 `luci-app-vantage-traffic` 单设备流量扩展及 Aurora 毛玻璃样式适配） |
 | 存储 / 媒体 | `openlist2`（含 `luci-app-openlist2`，「NAS → OpenList2」）、原生 `Lucky`（DDNS / ACME / 反代）、Harbor File、KMS |
 | 应用过滤 | OpenAppFilter（`appfilter` / `kmod-oaf` / `luci-app-oaf`，「服务 → 应用过滤」）、athena-led |
-| 游戏 / 影音 | UU（fork 版，共存引擎，「VPN → UU 加速器」）、Xbox 下载助手（`luci-app-xboxdownload-openwrt`，「服务 → Xbox 下载助手」）、RTP2HTTPD（「NAS → RTP2HTTPD」） |
+| 游戏 / 影音 | UU（fork 版，已内置 Chord 共存引擎，「VPN → UU 加速器」）、RTP2HTTPD（「NAS → RTP2HTTPD」）（游戏 CDN 加速已并入 Chord 的 `chord-addon-xbox`） |
 | Docker | Docker、Docker Compose、`luci-app-hub`（5 页签：qBittorrent / OpenList / 1Panel / WorkBuddy2API / Magpie；数据目录优先 `/mnt/sda1`） |
 | 系统 / 网络工具 | `luci-app-systools`（speedtestcli 改走 Ookla 官方源）、`luci-app-storage-health`（「状态 → 存储健康检测」，支持 eMMC 与 USB/SATA/NVMe SMART）、UPnP（「网络 → UPnP」）、NATMap（「网络 → NATMap」） |
 
@@ -62,12 +62,12 @@
 | OWRT | `fullconenat-sonic`、`nss-firmware` + `kmod-nss-wifi-drv` + `ATH11K_NSS_WIFI` | 南京大学 ImmortalWrt 镜像（`customfeeds.list.owrt`） |
 | LIBWRT | `kmod-nft-fullcone`、`qca-nss-drv` / `qca-nss-ecm` / `qca-nss-drv-pppoe` / `kmod-qca-mcs`、`sqm-scripts-nss`（`luci-app-sqm`） + `luci-app-nssecm` | 空模板，避免混源导致 `UNTRUSTED signature` / `kmod` ABI 冲突 |
 
-不预装（`=n`）：OpenClash、`luci-app-subgen`、HomeProxy、PassWall2、`luci-app-partexp`、ZeroTier、易有云文件管理器、qBittorrent 本体、`luci-app-netwizard`、旧 `luci-app-1panel` / `luci-app-workbuddy2api`。
+不预装（`=n`）：PassWall、Nikki、AdGuardHome、`node-audit`、OpenClash、`luci-app-xboxdownload-openwrt`、`luci-app-subgen`、HomeProxy、PassWall2、`luci-app-partexp`、ZeroTier、易有云文件管理器、qBittorrent 本体、`luci-app-netwizard`、旧 `luci-app-1panel` / `luci-app-workbuddy2api`。
 
 ## 四、刷机速查
 
-1. **PassWall Geo**：保留配置升级后 `/usr/share/v2ray/geosite.dat` 随 overlay 清空 → 规则管理选 `MetaCubeX/geosite (CDN)` 更新，再 `/etc/init.d/passwall restart`（仅 `geosite.dat` 必需）。
-2. **NetBird 兼容守护**：在「VPN → NetBird → 兼容工具」页签管理，或命令行 `netbird-compat-ctl status` / `mode watch` / `mode off` / `watchdog 60`（默认 `off`，事件守护用 `nft monitor` 补回 PassWall mark 豁免）。
+1. **OpenWrt Chord**：固件已预装全套 9 个包（含离线 Zashboard 与静态 `chord-helper` / `chord-cleanip`），刷完机无需联网即可打开「VPN → Chord」；只需在「配置文件」页导入订阅并在「概览」开启服务。
+2. **NetBird**：在「VPN → NetBird」管理；若与 Chord 同开且启用本机代理，可在 Chord「代理 → 本机排除」加入 `services/netbird`。
 3. **CI 保护**：包/依赖断言（自建包缺失即失败、依赖/平台缺失仅告警，忽略表 `Config/verify-ignore.txt`）；`make download` 失败后 `-j1 V=s` 重试并阻断；缓存保存前清同前缀旧缓存。
 
 ## 五、仓库与上游

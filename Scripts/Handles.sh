@@ -264,8 +264,13 @@ RELOCATE_MENU() {
 
 # 菜单位置调整：将常见高频代理、存储/影音与网络入口归位到对应分类下；
 # netbird 与 uugamebooster 已分别在自建 fork 内直接迁移到 admin/vpn/，无需构建期再改。
-RELOCATE_MENU "nikki" "$(PKG_DIR "luci-app-nikki" || true)" \
-	"admin/services/nikki" "admin/vpn/nikki"
+# OpenWrt Chord（含游戏 CDN 与节点纯净度插件）统一迁至「VPN → Chord」。
+RELOCATE_MENU "chord" "$(PKG_DIR "luci-app-chord" || true)" \
+	"admin/services/chord" "admin/vpn/chord"
+RELOCATE_MENU "chord-xbox" "$(PKG_DIR "chord-addon-xbox" || true)" \
+	"admin/services/chord" "admin/vpn/chord"
+RELOCATE_MENU "chord-cleanip" "$(PKG_DIR "chord-addon-cleanip" || true)" \
+	"admin/services/chord" "admin/vpn/chord"
 RELOCATE_MENU "openlist2" "$(PKG_DIR "luci-app-openlist2" || true)" \
 	"admin/services/openlist2" "admin/nas/openlist2"
 RELOCATE_MENU "rtp2httpd" "$(PKG_DIR "luci-app-rtp2httpd" || true)" \
@@ -473,27 +478,18 @@ if [ -f "$DISKMAN_VIEW" ] && [ -f "$SCRIPTS_DIR/patches/diskman/disk_info.htm" ]
 	FIX "diskman" "$DISKMAN_DIR" cp -f "$SCRIPTS_DIR/patches/diskman/disk_info.htm" "$DISKMAN_VIEW"
 fi
 
-# Xbox 下载助手：上游 Makefile 写了 +dnsmasq 与 +nftables，会与 GENERAL.txt 的 dnsmasq-full
-# 冲突或触发虚拟包依赖校验告警；改为按 Kconfig 条件依赖真实包，保持上游运行期逻辑原样。
-XBOX_DIR="$PACKAGE_PATH/luci-app-xboxdownload-openwrt"
-XBOX_MK="$XBOX_DIR/feed/luci-app-xboxdownload-openwrt/Makefile"
-if [ -d "$XBOX_DIR" ]; then
-	if [ ! -f "$XBOX_MK" ]; then
-		echo "::error::luci-app-xboxdownload-openwrt Makefile missing at $XBOX_MK" >&2
+# OpenWrt Chord：上游 Makefile 写了虚拟包 +nftables，改为按 Kconfig 条件依赖真实包
+# （nftables-json / nftables-nojson），避免 Verify Package Dependencies 报虚拟包告警。
+CHORD_MK="$PACKAGE_PATH/chord/Makefile"
+if [ -f "$CHORD_MK" ]; then
+	if ! grep -q 'PACKAGE_nftables-json:nftables-json' "$CHORD_MK"; then
+		sed -i 's/ +nftables / +PACKAGE_nftables-json:nftables-json +!PACKAGE_nftables-json:nftables-nojson /' "$CHORD_MK"
+	fi
+	if ! grep -q 'PACKAGE_nftables-json:nftables-json' "$CHORD_MK"; then
+		echo "::error::chord nftables-json dependency patch failed" >&2
 		exit 1
 	fi
-	if ! grep -q 'PACKAGE_dnsmasq-full:dnsmasq-full' "$XBOX_MK"; then
-		sed -i 's/ +dnsmasq / +PACKAGE_dnsmasq-full:dnsmasq-full +!PACKAGE_dnsmasq-full:dnsmasq /' "$XBOX_MK"
-	fi
-	if ! grep -q 'PACKAGE_nftables-json:nftables-json' "$XBOX_MK"; then
-		sed -i 's/ +nftables / +PACKAGE_nftables-json:nftables-json +!PACKAGE_nftables-json:nftables-nojson /' "$XBOX_MK"
-	fi
-	if ! grep -q 'PACKAGE_dnsmasq-full:dnsmasq-full' "$XBOX_MK" || \
-	   ! grep -q 'PACKAGE_nftables-json:nftables-json' "$XBOX_MK"; then
-		echo "::error::xboxdownload dnsmasq-full/nftables-json dependency patch failed" >&2
-		exit 1
-	fi
-	echo "xboxdownload: adapted DEPENDS for dnsmasq-full and nftables-json"
+	echo "chord: adapted DEPENDS for nftables-json"
 fi
 
 

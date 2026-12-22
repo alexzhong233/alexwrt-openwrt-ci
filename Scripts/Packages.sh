@@ -170,14 +170,16 @@ UPDATE_PACKAGE "shadcn" "eamonxg/luci-theme-shadcn" "main"
 UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
 
 UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
-# Nikki + 它的 mihomo 内核。官方 feeds（immortalwrt/packages）里没有 mihomo 包，
-# 而 nikki 的 DEPENDS 写的是 +mihomo —— 只能从 Nikki 自己的仓库取，
-# 那里的 mihomo-meta 声明了 PROVIDES:=mihomo。
-# 不能用 UPDATE_PACKAGE "nikki"：它是按 *nikki* 匹配目录名的，只会拷 nikki 和
-# luci-app-nikki，mihomo-meta 漏掉，然后依赖解析阶段报 unable to select packages。
-UPDATE_NESTED_PACKAGE "nikki" "nikkinikki-org/OpenWrt-nikki" "main" "nikki"
-UPDATE_NESTED_PACKAGE "luci-app-nikki" "nikkinikki-org/OpenWrt-nikki" "main" "luci-app-nikki"
-UPDATE_NESTED_PACKAGE "mihomo-meta" "nikkinikki-org/OpenWrt-nikki" "main" "mihomo-meta"
+# OpenWrt Chord 全家桶（核心 + Tailscale tsnet + 离线 Zashboard + LuCI + 游戏 CDN + 节点纯净度审计）
+# 替代原先的 Nikki + mihomo-meta + PassWall + Xbox 下载助手。
+# 静态 Rust 二进制（chord-helper / chord-cleanip）与 tools/po2lmo.py 由
+# Scripts/prepare-chord-binaries.sh 从 openwrt-chord 最新 Release 提取，固件 CI 无需装 Rust。
+UPDATE_NESTED_PACKAGE "chord" "alexzhong233/openwrt-chord" "main" "chord"
+UPDATE_NESTED_PACKAGE "chord-tsnet" "alexzhong233/openwrt-chord" "main" "chord-tsnet"
+UPDATE_NESTED_PACKAGE "chord-ui-zashboard" "alexzhong233/openwrt-chord" "main" "chord-ui-zashboard"
+UPDATE_NESTED_PACKAGE "luci-app-chord" "alexzhong233/openwrt-chord" "main" "luci-app-chord"
+UPDATE_NESTED_PACKAGE "chord-addon-xbox" "alexzhong233/openwrt-chord" "main" "chord-addon-xbox"
+UPDATE_NESTED_PACKAGE "chord-addon-cleanip" "alexzhong233/openwrt-chord" "main" "chord-addon-cleanip"
 # OpenClash 改回作者仓库 dev 分支。
 #
 # 之前用官方 feeds 的稳定版（vernesong v0.48.002），理由是 Makefile 的 $ 转义
@@ -266,9 +268,7 @@ UPDATE_NESTED_PACKAGE "luci-app-storage-health" "alexzhong233/alexwrt-packages" 
 # 自建通用 WireGuard 实时星型拓扑与节点管理页（「VPN → WireGuard 拓扑」）
 UPDATE_NESTED_PACKAGE "luci-app-wg-topo" "alexzhong233/alexwrt-packages" "main" "luci-app-wg-topo"
 
-# 自建节点体检与 Nikki 流量/报错监控（Go 本体 + LuCI 界面，「VPN → 节点与流量监控」）
-UPDATE_NESTED_PACKAGE "node-audit" "alexzhong233/alexwrt-packages" "main" "node-audit"
-UPDATE_NESTED_PACKAGE "luci-app-node-audit" "alexzhong233/alexwrt-packages" "main" "luci-app-node-audit"
+# node-audit 与 luci-app-node-audit 已由 OpenWrt Chord 的 chord-addon-cleanip 替代，不再拉取。
 
 # 订阅转换（alexwrt-subgen）：Go 服务 + LuCI 控制台 + rpcd 插件。
 # 包不在仓库根，而在 luci-app/ 子目录，所以走 NESTED 提取。
@@ -391,10 +391,7 @@ UPDATE_PACKAGE "mosdns" "sbwml/luci-app-mosdns" "v5" "" "v2dat"
 #     公共 CDN 段重新塞回路由表，代理共存模式下国内 CDN 会被带进 UU 隧道。
 # 上游仍在 xiaodoudou/luci-app-uugamebooster，冲突时以那边为准重新对齐。
 UPDATE_PACKAGE "uugamebooster" "alexzhong233/luci-app-uugamebooster" "master" "pkg"
-# Xbox 下载助手（OpenWrt 24.10/25.12）：Makefile 位于 feed/luci-app-xboxdownload-openwrt/
-# 且通过 $(CURDIR)/../.. 引用仓库根目录的 package/stage.sh 与 docs/assets/logo.svg，
-# 必须整仓克隆（不可用 UPDATE_NESTED_PACKAGE）。
-UPDATE_PACKAGE "luci-app-xboxdownload-openwrt" "Zachery-Liu/luci-app-xboxdownload-openwrt" "main"
+# Xbox 下载助手已由 OpenWrt Chord 的 chord-addon-xbox 替代，不再拉取第三方旧包。
 UPDATE_PACKAGE "quickfile" "sbwml/luci-app-quickfile" "main"
 # OpenList 的 openlist2 预装进固件（用户要求：原生版挂本机数据比容器版省事）。
 # 源码来自 sbwml/luci-app-openlist2，仓库里同时有 openlist2 本体（Go 程序）和
@@ -520,17 +517,13 @@ UPDATE_PACKAGE "mt5700m" "LianXia233/luci-app-mt5700m" "main"
 UPDATE_PACKAGE "netmonitor" "LianXia233/luci-app-netmonitor" "main"
 UPDATE_PACKAGE "qmodem-generic" "LianXia233/luci-app-qmodem-generic" "main"
 
-# 改用官方 feeds 的包（passwall / diskman / vlmcsd / sing-box）。
+# 改用官方 feeds 的包（diskman / vlmcsd）。
 #
 # 它们不在上面的自建包清单里，所以 WRT-CORE 的 "Verify Package Selection" 只会
 # 报 warning 而不会失败；feeds update/install 出问题时，make defconfig 会静默
-# 丢掉对应的 CONFIG_PACKAGE_* 行，最后产出一个"构建成功但少了代理页/网盘页"的
-# 固件。这里显式检查一次，缺了就中断。
-# 注意：luci-app-openclash 已改成从作者仓库 dev 分支 clone，不在 feeds 里，
-# 所以从下面的清单中移除，否则这里会误判成 feeds 失败而中断整个构建。
-for FEED_PKG in luci-app-passwall \
-	luci-app-diskman \
-	vlmcsd luci-app-vlmcsd sing-box; do
+# 丢掉对应的 CONFIG_PACKAGE_* 行，最后产出一个"构建成功但少插件"的固件。这里显式检查一次，缺了就中断。
+for FEED_PKG in luci-app-diskman \
+	vlmcsd luci-app-vlmcsd; do
 	FOUND=""
 	for FEED_DIR in ./package/feeds/luci ./package/feeds/packages; do
 		[ -e "$FEED_DIR/$FEED_PKG" ] && FOUND=1
@@ -541,7 +534,7 @@ for FEED_PKG in luci-app-passwall \
 	fi
 done
 
-echo "feeds packages present: passwall / diskman / vlmcsd / sing-box"
+echo "feeds packages present: diskman / vlmcsd"
 
 #引入私有扩展脚本
 if [ -f "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh" ]; then
