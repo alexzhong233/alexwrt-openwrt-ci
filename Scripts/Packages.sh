@@ -171,9 +171,9 @@ UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
 
 UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
 # OpenWrt Chord 全家桶（核心 + Tailscale tsnet + 离线 Zashboard + LuCI + 游戏 CDN + 节点纯净度审计）
-# 替代原先的 Nikki + mihomo-meta + PassWall + Xbox 下载助手。
+# 替代原先的 Nikki + mihomo-meta + PassWall + AdGuardHome + node-audit + Xbox 下载助手。
 # 静态 Rust 二进制（chord-helper / chord-cleanip）与 tools/po2lmo.py 由
-# Scripts/prepare-chord-binaries.sh 从 openwrt-chord 最新 Release 提取，固件 CI 无需装 Rust。
+# Scripts/prepare-chord-binaries.sh 基于同源 openwrt-chord 源码树交叉编译生成。
 UPDATE_NESTED_PACKAGE "chord" "alexzhong233/openwrt-chord" "main" "chord"
 UPDATE_NESTED_PACKAGE "chord-tsnet" "alexzhong233/openwrt-chord" "main" "chord-tsnet"
 UPDATE_NESTED_PACKAGE "chord-ui-zashboard" "alexzhong233/openwrt-chord" "main" "chord-ui-zashboard"

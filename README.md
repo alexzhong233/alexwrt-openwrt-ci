@@ -66,7 +66,7 @@
 
 ## 四、刷机速查
 
-1. **OpenWrt Chord**：固件已预装全套 9 个包（含离线 Zashboard 与静态 `chord-helper` / `chord-cleanip`），刷完机无需联网即可打开「VPN → Chord」；只需在「配置文件」页导入订阅并在「概览」开启服务。
+1. **OpenWrt Chord**：固件已预装全套 9 个包（含离线 Zashboard 与同源编译的静态 `chord-helper` / `chord-cleanip`），刷完机无需联网即可打开「VPN → Chord」；只需在「配置文件」页导入订阅并在「概览」开启服务。
 2. **NetBird**：在「VPN → NetBird」管理；若与 Chord 同开且启用本机代理，可在 Chord「代理 → 本机排除」加入 `services/netbird`。
 3. **CI 保护**：包/依赖断言（自建包缺失即失败、依赖/平台缺失仅告警，忽略表 `Config/verify-ignore.txt`）；`make download` 失败后 `-j1 V=s` 重试并阻断；缓存保存前清同前缀旧缓存。
 
