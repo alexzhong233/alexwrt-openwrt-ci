@@ -61,7 +61,7 @@ esac
 export PATH="$HOME/.cargo/bin:$PATH"
 if ! command -v cargo >/dev/null 2>&1 || ! command -v rustup >/dev/null 2>&1; then
 	echo "chord: rustup/cargo not found, installing minimal stable toolchain..."
-	curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+	curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
 	export PATH="$HOME/.cargo/bin:$PATH"
 fi
 
