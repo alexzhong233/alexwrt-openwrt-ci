@@ -20,13 +20,15 @@ set -e
 
 PKG_NAME="luci-app-uugamebooster"
 PKG_DIR="$(pwd)/package/$PKG_NAME"
-REPO_URL="https://github.com/alexzhong233/luci-app-uugamebooster"
+REPO="alexzhong233/luci-app-uugamebooster"
+REPO_URL="https://github.com/$REPO"
 REPO_BRANCH="master"
 ZIG_VERSION="0.13.0"
+ZIG_SHA256="d45312e61ebcc48032b77bc4cf7fd6915c11fa16e4aad116b66c9468211230ea"
 PRELOAD_DIR="$PKG_DIR/root/usr/lib/uuplugin"
 EXPECTED_SHIMS=5
 CLONE_CACHE_ROOT="${CLONE_CACHE_ROOT:-${TMPDIR:-/tmp}/wrt-clone-cache}"
-CACHED_SRC="$CLONE_CACHE_ROOT/alexzhong233_luci-app-uugamebooster@$REPO_BRANCH"
+CACHED_SRC="$CLONE_CACHE_ROOT/$(printf '%s@%s' "$REPO" "$REPO_BRANCH" | tr '/:' '__')"
 
 warn() { echo "::warning::$*"; }
 
@@ -56,6 +58,16 @@ if ! curl -fsSL --retry 3 --retry-delay 2 --max-time 600 \
 	"https://ziglang.org/download/$ZIG_VERSION/zig-linux-x86_64-$ZIG_VERSION.tar.xz" \
 	-o "$TMP/zig.tar.xz"; then
 	warn "zig 下载失败，uu-view shim 未生成：设备列表只能过滤 bind mount 覆盖的两个数据源"
+	exit 0
+fi
+
+if ! command -v sha256sum >/dev/null 2>&1; then
+	warn "sha256sum 不可用，拒绝解压未校验的 zig 归档，uu-view shim 未生成"
+	exit 0
+fi
+
+if ! printf '%s  %s\n' "$ZIG_SHA256" "$TMP/zig.tar.xz" | sha256sum -c - >/dev/null 2>&1; then
+	warn "zig $ZIG_VERSION SHA-256 校验失败，拒绝解压，uu-view shim 未生成"
 	exit 0
 fi
 
