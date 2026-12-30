@@ -517,13 +517,35 @@ UPDATE_PACKAGE "mt5700m" "LianXia233/luci-app-mt5700m" "main"
 UPDATE_PACKAGE "netmonitor" "LianXia233/luci-app-netmonitor" "main"
 UPDATE_PACKAGE "qmodem-generic" "LianXia233/luci-app-qmodem-generic" "main"
 
-# 改用官方 feeds 的包（diskman / vlmcsd）。
+# OpenWrt 主线将 Rust 从 feeds/packages/lang/rust 迁入核心（tools/rust + include/rust-*.mk）；
+# 仅在检测到新布局且旧 feed 路径不存在时，把第三方自建包里残留的旧 helper 声明迁移到核心路径，
+# 避免影响仍走旧路径的 LibWrt 25.12 稳定分支。
+MIGRATE_RUST_PACKAGE_HELPERS() {
+	if [ ! -f ./include/rust-package.mk ] || [ -f ./feeds/packages/lang/rust/rust-package.mk ]; then
+		return 0
+	fi
+	local makefile
+	while IFS= read -r -d '' makefile; do
+		if grep -Fq 'feeds/packages/lang/rust/' "$makefile" || grep -Fxq 'PKG_BUILD_DEPENDS:=rust/host' "$makefile"; then
+			sed -i \
+				-e 's|\$(TOPDIR)/feeds/packages/lang/rust/rust-package\.mk|$(TOPDIR)/include/rust-package.mk|g' \
+				-e 's|\$(TOPDIR)/feeds/packages/lang/rust/rust-host-build\.mk|$(TOPDIR)/include/rust-host-build.mk|g' \
+				-e 's|\$(TOPDIR)/feeds/packages/lang/rust/rust-values\.mk|$(TOPDIR)/include/rust-values.mk|g' \
+				-e '/^PKG_BUILD_DEPENDS:=rust\/host$/d' \
+				"$makefile"
+		fi
+	done < <(find ./package -type f -name Makefile -print0)
+}
+MIGRATE_RUST_PACKAGE_HELPERS
+
+# 改用官方 feeds 的包（diskman / vlmcsd / tailscale）。
 #
 # 它们不在上面的自建包清单里，所以 WRT-CORE 的 "Verify Package Selection" 只会
 # 报 warning 而不会失败；feeds update/install 出问题时，make defconfig 会静默
 # 丢掉对应的 CONFIG_PACKAGE_* 行，最后产出一个"构建成功但少插件"的固件。这里显式检查一次，缺了就中断。
 for FEED_PKG in luci-app-diskman \
-	vlmcsd luci-app-vlmcsd; do
+	vlmcsd luci-app-vlmcsd \
+	tailscale luci-app-tailscale-community; do
 	FOUND=""
 	for FEED_DIR in ./package/feeds/luci ./package/feeds/packages; do
 		[ -e "$FEED_DIR/$FEED_PKG" ] && FOUND=1
@@ -534,7 +556,7 @@ for FEED_PKG in luci-app-diskman \
 	fi
 done
 
-echo "feeds packages present: diskman / vlmcsd"
+echo "feeds packages present: diskman / vlmcsd / tailscale"
 
 #引入私有扩展脚本
 if [ -f "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh" ]; then

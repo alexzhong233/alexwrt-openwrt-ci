@@ -10,6 +10,20 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 REPORT_DIR="${GITHUB_WORKSPACE:-$PWD}/build-reports"
 mkdir -p "$REPORT_DIR"
 
+# OpenWrt mainline moved Rust into tools/rust + include/rust-values.mk, which
+# stages pinned prebuilt host components into STAGING_DIR_HOST for tools/bindgen.
+# Do not override it with runner binaries; keep the runner shortcut only for
+# legacy branches (e.g. 25.12) that still build lang/rust from the packages feed.
+if [ -f "$PWD/include/rust-values.mk" ] && [ -f "$PWD/tools/rust/Makefile" ]; then
+	echo "Detected OpenWrt core Rust layout (tools/rust); using OpenWrt host Rust toolchain." | tee "$REPORT_DIR/rust-toolchain.txt"
+	exit 0
+fi
+
+if [ ! -f "$RUST_FEED/rust-values.mk" ] || [ ! -f "$RUST_MAKEFILE" ]; then
+	echo "Neither OpenWrt core Rust (tools/rust) nor feed Rust ($RUST_FEED) was found" >&2
+	exit 1
+fi
+
 # Ask the feed for its target triple so CI and OpenWrt use the same mapping.
 RUST_TARGET=$(make --no-print-directory -s -f - TOPDIR="$PWD" ci-rust-target <<'MAKE'
 include $(TOPDIR)/rules.mk
